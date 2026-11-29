@@ -21,8 +21,8 @@ def test_sync_then_check_is_clean(workspace):
     g = gen(workspace)
     changed = g.sync()
     assert len(changed) == len(g.render()) and g.check() == []
-    assert len(list((workspace / ".claude" / "agents").iterdir())) == 12   # + planner, scenario-writer
-    assert len(list((workspace / ".claude" / "skills").iterdir())) == 62   # + workflow-intake
+    assert len(list((workspace / ".claude" / "agents").iterdir())) == 13   # + planner, scenario-writer, da
+    assert len(list((workspace / ".claude" / "skills").iterdir())) == 63   # + workflow-intake, workflow-da
     assert (workspace / "CLAUDE.md").is_file() and (workspace / "AGENTS.md").is_file()
     assert g.sync() == []                                          # idempotent
 
@@ -63,7 +63,7 @@ def _front(text):
 def test_every_generated_skill_and_agent_parses(workspace):
     gen(workspace).sync()
     skills = sorted((workspace / ".claude" / "skills").glob("*/SKILL.md"))
-    assert len(skills) == 62
+    assert len(skills) == 63
     for f in skills:
         meta, body = _front(f.read_text())
         assert meta["name"] == f.parent.name and isinstance(meta["description"], str) \
@@ -75,7 +75,7 @@ def test_every_generated_skill_and_agent_parses(workspace):
         assert body.startswith(HEADER) and "## Deliverable contract" in body \
             and "## Shared doctrine" in body, f
     wf = (workspace / ".claude" / "skills" / "workflow-code" / "SKILL.md").read_text()
-    assert "| 3 | tester | - | TEST-verdict.md |" in wf and "ARCH-verdict.md" in wf
+    assert "| 5 | tester | - | TEST-verdict.md |" in wf and "ARCH-verdict.md" in wf
     assert (workspace / ".claude/skills/coding-discipline/scripts/dead_code.py").is_file()
 
 

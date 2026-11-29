@@ -1,6 +1,13 @@
 ---
-description: Run an infra task (deploy, service, container, cron, configuration, backup) through placement plan, a backed-up and reversible change, verification of the literal installed artifact, adversarial review and architecture check. Load when a task is [type:infra].
+description: Run an infra task (deploy, service, container, cron, configuration, backup) through placement plan, plan challenge, a backed-up and reversible change, verification of the literal installed artifact, adversarial review and architecture check. Load when a task is [type:infra].
 ---
+## Plan challenge (reviewer + DA in parallel)
+
+Before the infra agent makes any changes, the reviewer checks the plan for correctness (missed
+rollback, wrong inventory, misread scope) and the DA argues against the approach (unjustified
+complexity, hidden coupling, simpler existing mechanism). Both must SHIP to proceed; a FIX or
+RECONSIDER sends the plan back to the architect.
+
 ## Producer brief
 
 - **Inventory first**: what runs now, which units, files, crons and consumers the change touches;

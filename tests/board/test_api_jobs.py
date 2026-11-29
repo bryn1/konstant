@@ -26,7 +26,7 @@ def test_type_must_come_from_the_catalog(board, jtype, code):
         assert "known types: " in detail     # the catalog lists types in classifier order
         listed = detail.split("known types: ", 1)[1].split(", ")
         assert sorted(listed) == sorted(["code", "frontend", "infra", "test", "security",
-                                         "review", "research", "docs", "design"])
+                                         "review", "research", "docs", "design", "da"])
 
 
 def test_type_from_a_title_tag(board):

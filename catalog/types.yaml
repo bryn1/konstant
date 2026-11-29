@@ -72,6 +72,8 @@ types:
     done_rows: true
     phases:
       - {agent: architect, step: open, task: placement plan; nothing is written before it}
+      - {agent: reviewer, verdict: PLAN-verdict.md, task: 'challenge the plan — wrong approach, missed constraints, simpler alternative; SHIP to proceed'}
+      - {agent: da, verdict: DAPLAN-verdict.md, parallel: true, task: 'devil''s advocate challenge of the plan — hidden assumptions, unjustified complexity, simpler path; SHIP to proceed'}
       - {agent: infra, task: make the change with backups and commit it}
       - {agent: tester, verdict: TEST-verdict.md, task: verify the literal artifact against the DoD}
       - {agent: reviewer, verdict: REVIEW-verdict.md, parallel: true, task: adversarial review}
@@ -87,6 +89,8 @@ types:
     done_rows: true
     phases:
       - {agent: architect, step: open, task: placement plan; nothing is written before it}
+      - {agent: reviewer, verdict: PLAN-verdict.md, task: 'challenge the plan — wrong approach, missed constraints, simpler alternative; SHIP to proceed'}
+      - {agent: da, verdict: DAPLAN-verdict.md, parallel: true, task: 'devil''s advocate challenge of the plan — hidden assumptions, unjustified complexity, simpler path; SHIP to proceed'}
       - {agent: frontend, task: build the UI deliverable and commit it}
       - {agent: tester, verdict: TEST-verdict.md, task: independent tests against the DoD}
       - {agent: reviewer, verdict: REVIEW-verdict.md, parallel: true, task: adversarial review}
@@ -143,6 +147,17 @@ types:
     phases:
       - {agent: planner, task: 'OUT/BACKLOG.md (rows `B<n> | <type> | <title> | after:B<m>`) and one brief per row in OUT/jobs/B<n>.md, each with a DoD whose rows PROBE lines settle'}
       - {agent: reviewer, identity: dod-reviewer, verdict: DOD-verdict.md, task: 'review every brief''s DoD against the goal: one line per job `B<n> | SHIP or FIX | why`, then the verdict'}
+  da:
+    agent: da
+    deliverable: verdict
+    summary: Devil's advocate challenge of a plan or approach - hidden assumptions, unjustified complexity, simpler paths, reasons not to build it this way.
+    keywords: '\b(devil.*advocate|challenge.*plan|challenge.*approach|argue against|second.guess)\b'
+    workflow: da
+    skills: [brainstorm, reuse-first, replace-a-running-system, workspace-layout, verify]
+    read_only: true
+    done_rows: false
+    phases:
+      - {agent: da, verdict: DA-verdict.md, task: 'devil''s advocate challenge — find reasons against the approach; end with SHIP, FIX or RECONSIDER'}
   code:
     agent: coder
     deliverable: build
@@ -154,6 +169,8 @@ types:
     done_rows: true
     phases:
       - {agent: architect, step: open, task: placement plan; nothing is written before it}
+      - {agent: reviewer, verdict: PLAN-verdict.md, task: 'challenge the plan — wrong approach, missed constraints, simpler alternative; SHIP to proceed'}
+      - {agent: da, verdict: DAPLAN-verdict.md, parallel: true, task: 'devil''s advocate challenge of the plan — hidden assumptions, unjustified complexity, simpler path; SHIP to proceed'}
       - {agent: coder, task: build the deliverable and commit it}
       - {agent: tester, verdict: TEST-verdict.md, task: independent tests against the DoD}
       - {agent: reviewer, verdict: REVIEW-verdict.md, parallel: true, task: adversarial review}

@@ -13,13 +13,17 @@ description: Run a code task (feature, fix, refactor, API, script) through place
 ## Build mode (new behaviour)
 
 1. Architect (open): the placement plan, the files to touch, the interfaces pinned before any code.
-   With several modules, pin the cross-module contract in one place first, then build module by
-   module; after assembly import every module and call every seam once.
-2. Coder: test first, one concern per commit (a commit over about 30 files or 1,500 lines with no
+   With several modules, pin the cross-module contract in one place first.
+2. Reviewer and DA in parallel (plan challenge): the reviewer checks the plan for correctness
+   (missed constraints, wrong API, misread DoD); the DA argues against the approach itself
+   (simpler path, hidden assumptions, unjustified complexity). Both must SHIP before the coder
+   starts; a FIX or RECONSIDER sends the plan back to the architect.
+3. Coder: test first, one concern per commit (a commit over about 30 files or 1,500 lines with no
    test file is split), proof that it runs, committed.
-3. Tester and reviewer in parallel: the tester proves the DoD against the running code, the reviewer
-   tries to refute the design and the diff. Neither re-runs the other's work unless disputing it.
-4. Architect (close): `docs/ARCHITECTURE.md` matches the tree, hygiene holds.
+4. Tester and reviewer in parallel (implementation review): the tester proves the DoD against the
+   running code, the reviewer tries to refute the design and the diff. Neither re-runs the
+   other's work unless disputing it.
+5. Architect (close): `docs/ARCHITECTURE.md` matches the tree, hygiene holds.
 
 For an HTTP API: schema and error shape first (skill `api-design`), then the failing HTTP test,
 then the endpoints; assertions on real responses (status AND body) from a running server, error

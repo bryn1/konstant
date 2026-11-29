@@ -1,6 +1,13 @@
 ---
-description: Run a frontend task through placement plan, UI build, browser-based test, adversarial review and architecture check. Load when a task is [type:frontend] or the gate names workflow-frontend.
+description: Run a frontend task through placement plan, plan challenge, UI build, browser-based test, adversarial review and architecture check. Load when a task is [type:frontend] or the gate names workflow-frontend.
 ---
+## Plan challenge (reviewer + DA in parallel)
+
+Before the frontend agent writes any UI, the reviewer checks the plan for correctness (missed
+states, wrong component, misread DoD) and the DA argues against the approach (unjustified
+abstraction, existing component that already solves it, simpler path). Both must SHIP to
+proceed; a FIX or RECONSIDER sends the plan back to the architect.
+
 ## Producer brief
 
 - **Direction from something real**: the project's existing design system, tokens and components
