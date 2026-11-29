@@ -337,7 +337,6 @@ class PhaseRunner:
         fail_words = set((rec.get("verdict_words") or cat.verdict_words())["fail"])
         phases = rec["phases"]
         is_prod = {p["n"]: cat.is_producer(rec["type"], p) for p in phases}
-        producers = self.groups([p for p in phases if is_prod[p["n"]]])
         ran_verifiers: list = []
         cycle, row_action = 1, "ran the phases in order"
         for g in self.groups(phases):
@@ -360,7 +359,9 @@ class PhaseRunner:
                                    f"{row_action} | {trig}")
                 cycle += 1
                 row_action = "re-ran the producers with the verdict, then the verifiers"
-                for pg in producers:
+                ran_producers = self.groups([p for p in phases
+                                             if is_prod[p["n"]] and self.runs.get(p["n"], 0) > 0])
+                for pg in ran_producers:
                     self.run_group(pg, feedback=fb)
                 for vg in ran_verifiers:
                     self.run_group(vg)
@@ -387,7 +388,8 @@ class PhaseRunner:
 
     def rerun_producers(self, feedback: str) -> None:
         phases = self.rec["phases"]
-        for g in self.groups([p for p in phases if self.cat.is_producer(self.rec["type"], p)]):
+        for g in self.groups([p for p in phases if self.cat.is_producer(self.rec["type"], p)
+                               and self.runs.get(p["n"], 0) > 0]):
             self.run_group(g, feedback=feedback)
         self.rerun_verifiers()
 
