@@ -4,6 +4,22 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-29
+
+Plan-challenge phase: reviewer and devil's advocate challenge the architect's plan in parallel
+before the builder starts, matching the dsh-web orchestration pattern.
+
+### Added
+- **Devil's advocate (DA) agent** (`catalog/agents/da.md`): challenges the approach — wrong
+  problem, hidden assumptions, unjustified complexity, simpler path not tried. Distinct from the
+  reviewer (correctness) and usable as a standalone `da` task type.
+- **Plan-challenge phases** in `code`, `infra` and `frontend` types: reviewer and DA run in
+  parallel between `architect-open` and the builder. Both must SHIP before the builder starts;
+  FIX or RECONSIDER cycles back to the architect.
+- **Back-edge optimization**: the phase runner now re-runs only producers that have already
+  executed (symmetric with `rerun_verifiers`), so a plan-challenge failure never wastefully
+  runs the builder before the plan is approved.
+
 ## [0.3.0] - 2026-11-24
 
 Level 5, the dark factory (docs/LEVEL5.md; waves L5-1 to L5-7).
