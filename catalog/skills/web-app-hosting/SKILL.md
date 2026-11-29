@@ -58,7 +58,7 @@ entrypoint that imports and starts the app on `0.0.0.0:$PORT`.
 
 ## POST-PUBLISH ACCEPTANCE — a published app is not "published" until this passes
 
-Owner ruling: *"once published I want to make sure the website is reachable when published and
+*"once published I want to make sure the website is reachable when published and
 that it renders correctly with vision and tools as well as testing every click, function and
 page. This needs to be part of publish and project DoD."*
 

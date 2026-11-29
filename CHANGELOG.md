@@ -7,7 +7,7 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 ## [0.4.0] - 2026-11-29
 
 Plan-challenge phase: reviewer and devil's advocate challenge the architect's plan in parallel
-before the builder starts, matching the dsh-web orchestration pattern.
+before the builder starts, so planning is verified before building begins.
 
 ### Added
 - **Devil's advocate (DA) agent** (`catalog/agents/da.md`): challenges the approach — wrong
