@@ -5,6 +5,8 @@ name: ci
 on:
   push:
     branches: [main]
+    # a tag is not GA unless its suite ran on the tag: the matrix grades every release tag here
+    tags: ["v*"]
   pull_request:
 
 permissions:
