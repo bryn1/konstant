@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import stat
+import time
 
 from konstant import __version__
 from konstant.board import auth
@@ -54,6 +56,31 @@ def test_board_refuses_to_start_on_a_malformed_policy(fresh):
     res = fresh.run("board", "start")
     assert res.returncode == 1 and "unknown role" in res.stderr
     assert not (fresh.home / "var" / "board.pid").exists()
+
+
+def test_start_fails_loud_when_another_board_holds_the_port(fresh):
+    # clean-copy audit, port collision: the alien board answers /health while this workspace's
+    # child dies on "address already in use", and `board start` claimed "board started" (exit 0)
+    # with a stale pidfile left. The failed bind must be detected, named, and leave no pidfile.
+    fresh.ok("board", "init")
+    port = int(re.search(r"port = (\d+)", (fresh.home / "konstant.toml").read_text()).group(1))
+    alien = fresh.home.parent / "alien"
+    alien.mkdir()
+    (alien / "konstant.toml").write_text((fresh.home / "konstant.toml").read_text())
+    alien_env = fresh.env()
+    alien_env["KONSTANT_HOME"] = str(alien)
+    fresh.ok("board", "init", env=alien_env)
+    fresh.ok("board", "start", env=alien_env)      # the documented health endpoint answers here
+    try:
+        res = fresh.run("board", "start")
+        assert res.returncode == 1 and str(port) in res.stdout + res.stderr
+        assert "started" not in res.stdout         # never claim a bind that lost
+        assert not (fresh.home / "var" / "board.pid").exists()
+    finally:
+        fresh.run("board", "stop", env=alien_env)
+        time.sleep(0.5)                            # the port frees only when the alien is gone
+    fresh.ok("board", "start")                     # once the port frees, start works again
+    fresh.ok("board", "stop")
 
 
 def test_running_board(ws):

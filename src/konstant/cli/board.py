@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import signal
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -116,6 +117,24 @@ def _healthy(cfg) -> bool:
         return False
 
 
+def _port_bindable(host: str, port: int) -> bool:
+    """Could a server bind (host, port) right now — the bind `board serve` is about to attempt.
+    The probe carries SO_REUSEADDR (what uvicorn sets) and still cannot take a port another
+    server LISTENs on; a host that does not resolve is `board serve`'s error to report, not ours."""
+    try:
+        family, socktype, _, _, sockaddr = socket.getaddrinfo(host, port,
+                                                              type=socket.SOCK_STREAM)[0]
+    except OSError:
+        return True
+    with socket.socket(family, socktype) as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(sockaddr)
+        except OSError:
+            return False
+    return True
+
+
 def cmd_start(ctx) -> int:
     cfg = ctx.cfg
     pid = _read_pid(cfg)
@@ -123,6 +142,16 @@ def cmd_start(ctx) -> int:
         ctx.out({"pid": pid, "url": cfg.base_url, "state": "running"},
                 f"board already running (pid {pid}) at {cfg.base_url}")
         return EXIT_OK
+    host = cfg.data["board"]["host"]
+    port = int(cfg.data["board"]["port"])
+    if not _port_bindable(host, port):
+        # the /health poll below cannot see this failure: another server on the port answers it
+        # (clean-copy audit: a second workspace's board) while our own child dies on "address
+        # already in use" — so the failed bind is detected before the spawn, loud and by name.
+        _pid_file(cfg).unlink(missing_ok=True)
+        print(f"konstant: board not started: port {port} is already in use "
+              f"({host}:{port}); stop that server or set [board] port", file=sys.stderr)
+        return EXIT_FAIL
     (cfg.var / "logs").mkdir(parents=True, exist_ok=True)
     log_path = cfg.var / "logs" / "board.log"
     env = dict(os.environ, KONSTANT_HOME=str(cfg.home))
