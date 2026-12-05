@@ -47,7 +47,7 @@ read or print `var/secrets/`. The full command reference is `docs/CLI.md`.
 
 ## Task types: one agent each
 
-Types: `security`, `review`, `docs`, `infra`, `frontend`, `research`, `design`, `test`, `code`.
+Types: `security`, `review`, `docs`, `infra`, `frontend`, `research`, `design`, `test`, `da`, `code`.
 
 | type | agent | deliverable | workflow skill | closes by |
 |---|---|---|---|---|
@@ -59,6 +59,7 @@ Types: `security`, `review`, `docs`, `infra`, `frontend`, `research`, `design`, 
 | `research` | `researcher` | doc | `workflow-research` | review |
 | `design` | `architect` | doc | `workflow-design` | review |
 | `test` | `tester` | verdict | `workflow-test` | verify |
+| `da` | `da` | verdict | `workflow-da` | verify |
 | `code` | `coder` | build | `workflow-code` | verify |
 
 # Orchestrator

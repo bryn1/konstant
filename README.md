@@ -18,7 +18,7 @@ work is actually done, with code that reads artifacts instead of asking a model.
 - **Board**: a local job board (FastAPI + SQLite, loopback only) with token roles. A job cannot be
   closed without an executed check (`VERIFY_EXIT=0`), and only the verifier role can mark it
   `verified`, never the identity that closed it.
-- **Task gate**: a deterministic classifier maps a task to one of nine task types. Each type runs
+- **Task gate**: a deterministic classifier maps a task to one of eleven task types. Each type runs
   as fixed phases with one agent profile, and verdict files are written by the phases that verify.
 - **DoD check**: `konstant task check` applies 14 mechanical Definition-of-Done rules to the files
   a run produced, such as fresh verdicts, a content-hash pin, tests that pass, no stray files and
@@ -204,7 +204,10 @@ The command reference is [docs/CLI.md](docs/CLI.md); the design is [docs/DESIGN.
 | research | researcher | a cited document |
 | docs | writer | a document |
 | design | architect | a design / plan document |
+| intake | planner | a backlog of job briefs, each with a DoD |
+| da | da | SHIP / FIX / RECONSIDER |
 
+`intake` is level-5 only: reached with `--type intake`, never picked by the classifier.
 An `orchestrator` profile drives intake, phases and close-out. Verification is built in.
 
 ## Layout
