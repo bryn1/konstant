@@ -40,8 +40,9 @@ WHENS = ("changed",)
 VERDICT_SUFFIX = "-verdict.md"
 PHASE_KEYS = {"agent", "step", "verdict", "parallel", "when", "task", "identity"}
 # role agents: no type's producer. The orchestrator drives a session; the scenario writer writes a
-# job's holdout scenarios before any producer exists (docs/LEVEL5.md 3.4), run by holdout/author.py
-ROLE_AGENTS = ("orchestrator", "scenario-writer")
+# job's holdout scenarios before any producer exists (docs/LEVEL5.md 3.4), run by holdout/author.py;
+# hygiene runs consistency and de-staling sweeps over docs, registries and indexes
+ROLE_AGENTS = ("orchestrator", "scenario-writer", "hygiene")
 RESERVED_TYPES = ("project",)
 NAME_RE = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"     # skill / workflow names: lowercase-kebab
 

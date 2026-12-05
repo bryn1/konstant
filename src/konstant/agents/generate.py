@@ -122,6 +122,10 @@ class Generator:
                     "names, nothing else: konstant lints each one, runs it on the base (a proof "
                     "must fail there, a regression pass) and seals it where no producer can read "
                     "it (docs/LEVEL5.md 3.4).")
+        if t is None and agent == "hygiene":
+            return ("Your deliverable is the sweep: findings (DOC) or the committed cleanup "
+                    "(BUILD), as your brief names. The stop condition is the remaining-hit "
+                    "count: zero, or every survivor with a recorded allow-reason.")
         if t is None:
             return ("You produce no deliverable of your own: phases produce, verifiers judge, "
                     "konstant checks. Your deliverable is the closed loop and the final report.")
@@ -139,7 +143,9 @@ class Generator:
             "body": body.strip(), "contract": self.contract(agent),
             "base": self._read("doctrine/base.md").strip(), "skills": self.skills_block(agent),
             "type": t or ("(role: a job's holdout scenarios, before any producer)"
-                          if agent == "scenario-writer" else "(role: drives every type)"),
+                          if agent == "scenario-writer" else
+                          "(role: consistency sweeps over docs, registries and indexes)"
+                          if agent == "hygiene" else "(role: drives every type)"),
             "workflow": (f"`workflow-{self.cat.workflow_of(t)}`" if t else
                          "none (one phase, run by `konstant intake` / `holdout author`)"
                          if agent == "scenario-writer" else "one per type"),

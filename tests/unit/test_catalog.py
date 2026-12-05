@@ -16,14 +16,15 @@ EXPECTED = {"code": "coder", "frontend": "frontend", "infra": "infra", "test": "
 
 def test_the_shipped_catalog_has_eleven_types_one_agent_each():
     """Eleven task types including the flag-only level-5 `intake` (agent planner, LEVEL5 4.2); the
-    role agents are the orchestrator and the scenario writer (LEVEL5 3.4)."""
+    role agents are the orchestrator, the scenario writer (LEVEL5 3.4) and hygiene."""
     cat = catalog.load()
     assert {t: cat.agent_of(t) for t in cat.type_names()} == EXPECTED
     assert len(set(EXPECTED.values())) == 11                        # a bijection
     assert cat.review_types == ["review", "docs", "design", "research"]
     assert [t for t in cat.type_names() if cat.flag_only(t)] == ["intake"]
     assert "orchestrator" in cat.agents() and "scenario-writer" in cat.agents()
-    assert len(cat.agents()) == 13
+    assert "hygiene" in cat.agents()
+    assert len(cat.agents()) == 14
 
 
 WORDS = dict(zip("one two three four five six seven eight nine ten eleven twelve thirteen "

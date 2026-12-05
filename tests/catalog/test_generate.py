@@ -21,8 +21,8 @@ def test_sync_then_check_is_clean(workspace):
     g = gen(workspace)
     changed = g.sync()
     assert len(changed) == len(g.render()) and g.check() == []
-    assert len(list((workspace / ".claude" / "agents").iterdir())) == 13   # + planner, scenario-writer, da
-    assert len(list((workspace / ".claude" / "skills").iterdir())) == 63   # + workflow-intake, workflow-da
+    assert len(list((workspace / ".claude" / "agents").iterdir())) == 14   # + planner, scenario-writer, da, hygiene
+    assert len(list((workspace / ".claude" / "skills").iterdir())) == 64   # + workflow-intake, workflow-da, file-a-child-card
     assert (workspace / "CLAUDE.md").is_file() and (workspace / "AGENTS.md").is_file()
     assert g.sync() == []                                          # idempotent
 
@@ -63,7 +63,7 @@ def _front(text):
 def test_every_generated_skill_and_agent_parses(workspace):
     gen(workspace).sync()
     skills = sorted((workspace / ".claude" / "skills").glob("*/SKILL.md"))
-    assert len(skills) == 63
+    assert len(skills) == 64
     for f in skills:
         meta, body = _front(f.read_text())
         assert meta["name"] == f.parent.name and isinstance(meta["description"], str) \

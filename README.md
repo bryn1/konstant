@@ -208,7 +208,8 @@ The command reference is [docs/CLI.md](docs/CLI.md); the design is [docs/DESIGN.
 | da | da | SHIP / FIX / RECONSIDER |
 
 `intake` is level-5 only: reached with `--type intake`, never picked by the classifier.
-An `orchestrator` profile drives intake, phases and close-out. Verification is built in.
+An `orchestrator` profile drives intake, phases and close-out; a `hygiene` profile runs consistency
+and de-staling sweeps over docs, registries and indexes. Verification is built in.
 
 ## Layout
 

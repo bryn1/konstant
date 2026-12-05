@@ -13,7 +13,7 @@ from tests.catalog.conftest import SRC
 TYPES = {"code": "coder", "frontend": "frontend", "infra": "infra", "test": "tester",
          "security": "security", "review": "reviewer", "research": "researcher",
          "docs": "writer", "design": "architect", "intake": "planner", "da": "da"}
-ROLES = ["orchestrator", "scenario-writer"]
+ROLES = ["hygiene", "orchestrator", "scenario-writer"]
 
 
 def test_one_agent_per_type():
@@ -24,13 +24,13 @@ def test_one_agent_per_type():
     assert {cat.type_of_agent(a) for a in mapping.values()} == set(TYPES)
     assert cat.type_of_agent("orchestrator") is None
     files = sorted(p.stem for p in (SRC / "agents").glob("*.md"))
-    assert files == sorted(list(TYPES.values()) + ROLES) and len(files) == 13
+    assert files == sorted(list(TYPES.values()) + ROLES) and len(files) == 14
 
 
 def test_counts_skills_and_workflows():
     cat = catalog.load(SRC, check_files=True)
     skills = sorted(p.name for p in (SRC / "skills").iterdir() if (p / "SKILL.md").is_file())
-    assert len(skills) == 52
+    assert len(skills) == 53
     assert sorted(cat.skill_names()) == skills                     # no orphan, none missing
     workflows = sorted(p.stem for p in (SRC / "workflows").glob("*.md"))
     assert workflows == sorted(TYPES) and [cat.workflow_of(t) for t in TYPES] == list(TYPES)

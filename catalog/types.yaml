@@ -177,9 +177,11 @@ types:
       - {agent: architect, step: close, verdict: ARCH-verdict.md, task: architecture doc matches reality; hygiene holds}
 roles:
   orchestrator:
-    skills: [board, fan-out, findings-triage, brainstorm, exposure-gate, skill-authoring, project-orchestration, skill-creation-gate, skill-selection, subagent-fanout, vault-indexing, workspace-layout, verify]
+    skills: [board, file-a-child-card, fan-out, findings-triage, brainstorm, exposure-gate, skill-authoring, project-orchestration, skill-creation-gate, skill-selection, subagent-fanout, vault-indexing, workspace-layout, verify]
   scenario-writer:
     skills: [test-design, verify]
+  hygiene:
+    skills: [contract-audit, doc-hygiene, findings-triage, workspace-layout, verify]
 surfaces: [backend, db, frontend, api contract, tests, docs, deploy]
 verdict_words: {pass: [PASS, SHIP], fail: [FAIL, FIX, RECONSIDER], blocked: [BLOCKED]}
 # small shapes (gate/classify.py): the FIRST is the question shape, tried before the keywords
