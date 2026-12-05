@@ -69,11 +69,16 @@ def test_F01_a_non_owner_note_resolves_nothing(scen):
 
 def test_F05_verdict_changed_after_its_phase_ended_is_authorship(scen):
     s = scen(mode="runner").good()
-    for n, (label, agent, vf) in enumerate([("03-3-tester-c1", "tester", "TEST-verdict.md"),
-                                            ("04-4-reviewer-c1", "reviewer", "REVIEW-verdict.md"),
-                                            ("05-5-architect-c1", "architect", "ARCH-verdict.md")]):
+    # one manifest per phase run konstant makes for a code type, numbered as record.build
+    # numbers the catalog phases: good() scaffolds a verdict for every verifying phase, the
+    # v0.4.0 plan-challenge ones (PLAN, DAPLAN) included, so each needs its author.
+    for label, n, agent, vf in [("02-2-reviewer-c1", 2, "reviewer", "PLAN-verdict.md"),
+                                ("03-3-da-c1", 3, "da", "DAPLAN-verdict.md"),
+                                ("05-5-tester-c1", 5, "tester", "TEST-verdict.md"),
+                                ("06-6-reviewer-c1", 6, "reviewer", "REVIEW-verdict.md"),
+                                ("07-7-architect-c1", 7, "architect", "ARCH-verdict.md")]:
         sha = hashlib.sha256((s.out / vf).read_bytes()).hexdigest()
-        s.manifest(label, n + 3, agent, verdict=vf, created=[vf], shas={vf: sha})
+        s.manifest(label, n, agent, verdict=vf, created=[vf], shas={vf: sha})
     assert s.check()[0] == check.MET
     v = s.out / "TEST-verdict.md"
     v.write_text(v.read_text().replace("findings: checked", "findings: rewritten later"))
