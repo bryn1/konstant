@@ -1,4 +1,4 @@
-# konstant — design (v0.1.0, pre-release; level-5 waves L5-1, L5-2, L5-2b, L5-3, L5-M, L5-T, L5-F1, L5-4, L5-5 and L5-6 landed)
+# konstant — design (current; level-5 waves L5-1, L5-2, L5-2b, L5-3, L5-M, L5-T, L5-F1, L5-4, L5-5 and L5-6 landed)
 
 konstant is a self-contained workspace for running coding agents with discipline: a local job
 board (**board**), a deterministic **task gate** that turns a task into phases run by one agent

@@ -25,8 +25,8 @@ host like your own shell (ssh, docker, your credentials), keeping only the integ
 Or by hand, from a downloaded tarball:
 
 ```sh
-tar xzf konstant-0.1.0.tar.gz
-cd konstant-0.1.0
+tar xzf konstant-0.5.0.tar.gz
+cd konstant-0.5.0
 ./install.sh --yes
 ```
 
@@ -44,7 +44,7 @@ and a current pip (>= 23; an older distribution pip saves nothing useful: run
 pip`), then copy it over:
 
 ```sh
-python3 -m pip download -d wheels ./konstant-0.1.0 setuptools wheel
+python3 -m pip download -d wheels ./konstant-0.5.0 setuptools wheel
 ./install.sh --yes --wheels wheels        # on the offline machine; pip never touches the network
 ```
 
@@ -260,7 +260,7 @@ Unpack the new release next to the old folder, stop the old board, then:
 
 ```sh
 cd konstant-<new>
-./install.sh --yes --from ../konstant-0.1.0   # backs up the old DB, copies konstant.toml, var/, projects/, memory/
+./install.sh --yes --from ../konstant-0.5.0   # backs up the old DB, copies konstant.toml, var/, projects/, memory/
 ```
 
 To uninstall, run `bin/konstant board stop` and delete the folder. konstant writes nothing outside it.
