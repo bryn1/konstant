@@ -14,6 +14,13 @@ A green suite is a claim about the tests, not about the system.
 3. What could break while it stays green? Is it vacuous (passes with the feature absent) or stale
    (tests a contract the code has moved past)?
 4. Does it name the one claim it guards, and has anyone seen it fail?
+5. Is the negative side tested — for every behaviour the code rejects, a test that the rejection
+   actually happens?
+6. Are the assertions specific (`result == expected`, not bare `assert result`), so a wide range of
+   wrong outputs cannot slip through?
+7. Is the test independent — no dependence on another test's execution order or the shared state it
+   leaves behind?
+8. Is it deterministic — same result on re-run, with no race condition or clock dependency?
 
 Report each as EXERCISES / GUARANTEES / COULD-BREAK-WHILE-GREEN / verdict (meaningful, weak,
 vacuous, stale). A vacuous test is worse than none: recommend deleting or rewriting it.
@@ -24,8 +31,9 @@ Mutate the implementation and re-run: flip a comparison, swap two arguments, rem
 early on the error path. A suite that stays green through a mutation users would notice is
 false-green for that behaviour. Where a tool exists, run it bounded to the changed packages
 (Python `mutmut`, JavaScript/TypeScript Stryker, others per language) and carry the score into the
-verdict; equivalent mutants and dead code are documented, not chased. No tool: the manual pass
-above is the floor, and the report says `mutation: manual only`.
+verdict — above 80 % is a reasonable production bar, below 60 % signals significant gaps; equivalent
+mutants and dead code are documented, not chased. No tool: the manual pass above is the floor, and the
+report says `mutation: manual only`.
 
 ## False-green patterns
 
@@ -55,3 +63,13 @@ Grep workflows and the scripts they call for exit-code swallows: `|| true`, `|| 
 `pipefail`, a multi-line step where only the last command counts. Each is guilty until justified;
 the only legitimate always-run step uploads artifacts. A CI badge over a masked failure is a false
 claim, automated.
+
+## Report format
+
+```
+[TEST-GAP | MOCK-TESTING-NOTHING | WEAK-ASSERTION | VACUOUS | STALE | ORDER-DEPENDENT | NON-DETERMINISTIC]
+  test: <name>
+  question: <which of the eight it fails>
+  evidence: <specific observation>
+  fix: <what a good test for this behaviour would assert>
+```

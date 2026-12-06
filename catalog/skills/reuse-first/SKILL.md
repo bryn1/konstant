@@ -14,6 +14,9 @@ STORE     the distilled finding where the project keeps knowledge
 
 Search by **concern**, not by name; the existing thing is almost always called something else.
 
+- The project's knowledge store or memory, if it has one: query by the concern, not the
+  implementation ("session handling", not `SessionManager`). When a store exists this is the first
+  call.
 - The board: `konstant job search "<words>"`. A verified job may already own this: cite it, extend
   it. A hit on one incidental word is a weak lead, not a duplicate.
 - The project: its docs (`docs/ARCHITECTURE.md`, decision records, the README) and the code
@@ -31,8 +34,10 @@ fact. Starting from scratch when prior art exists is the waste this step prevent
 
 Then do not build the novel piece until you have checked whether the world already solved it:
 official docs, the library's own examples, maintained packages (skill `citation-discipline` for
-how to read sources honestly). A project-scale question is its own research task. One research
-question at a time per task, batched: the gate is not a licence to fan out.
+how to read sources honestly). Read the real docs for the version actually installed — `pip show
+<pkg>` for the number; API behaviour moves between releases, and building from memory of an API is
+how a phantom method ships. A project-scale question is its own research task. One research question
+at a time per task, batched: the gate is not a licence to fan out.
 
 ## STORE: make it cheaper next time
 
@@ -45,3 +50,10 @@ secrets.
 
 You are executing a plan whose steps were already researched; the whole task is familiar; the work
 is read-only analysis that builds nothing.
+
+## Anti-patterns
+
+Building from memory of an API (the installed version differs from what you remember); searching by
+implementation name when the thing is named differently; storing the finding in a local file you never
+commit, so the next builder repeats the search; skipping STEP 0 because you are *sure* it does not
+exist — certainty without checking is the root cause of duplicate mechanisms.

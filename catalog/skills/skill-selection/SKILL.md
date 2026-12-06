@@ -19,7 +19,7 @@ task types. It is not exhaustive — load additional skills when the task descri
 **Testing / verification**
 - `negative-testing` — always
 - `runtime-verification` — when verifying a deployed or running artifact
-- `test-quality-audit` — when grading an existing test suite
+- `test-quality` — when grading an existing test suite
 - `test-driven-development` — when writing tests before the implementation
 
 **Review / adversarial pass**
@@ -30,7 +30,7 @@ task types. It is not exhaustive — load additional skills when the task descri
 
 **Research**
 - `citation-discipline` — always, for any external source
-- `reuse-research-gate` — before building something that might already exist
+- `reuse-first` — before building something that might already exist
 - `spike` — when validating feasibility before committing to a full build
 
 **Infrastructure / host changes**

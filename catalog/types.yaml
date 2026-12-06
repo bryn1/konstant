@@ -40,7 +40,7 @@ types:
     summary: Adversarial review of a change or plan - SHIP, FIX or RECONSIDER.
     keywords: '^\s*(?:please\s+)?(audit|review|inspect|assess|critique)\b|\b(an audit of|a review of|post-?mortem|audit the|review the)\b'
     workflow: review
-    skills: [test-quality, test-quality-audit, contract-audit, failure-taxonomy, findings-triage, replace-a-running-system, business-logic-audit, concurrency-audit, truth-audit, workflow-verify, workspace-layout, verify]
+    skills: [test-quality, contract-audit, failure-taxonomy, findings-triage, replace-a-running-system, business-logic-audit, concurrency-audit, truth-audit, workflow-verify, workspace-layout, verify]
     read_only: true
     done_rows: false
     phases:
@@ -164,7 +164,7 @@ types:
     summary: Application or library code, including bug fixes and refactors.
     keywords: '\b(implement\w*|build|write|create|develop|refactor|fix|patch|add|change|update|remove|rename|replace|migrate|module|package|library|script|cli|api|endpoint|service|function|class|bug)\b'
     workflow: code
-    skills: [coding-discipline, test-design, api-design, reuse-first, spike, reuse-research-gate, print-model-3d, workspace-layout, verify]
+    skills: [coding-discipline, test-design, api-design, reuse-first, spike, print-model-3d, workspace-layout, verify]
     read_only: false
     done_rows: true
     phases:
@@ -177,7 +177,7 @@ types:
       - {agent: architect, step: close, verdict: ARCH-verdict.md, task: architecture doc matches reality; hygiene holds}
 roles:
   orchestrator:
-    skills: [board, file-a-child-card, fan-out, findings-triage, brainstorm, exposure-gate, skill-authoring, project-orchestration, skill-creation-gate, skill-selection, vault-indexing, workspace-layout, verify]
+    skills: [board, file-a-child-card, fan-out, findings-triage, brainstorm, exposure-gate, skill-authoring, project-orchestration, skill-selection, vault-indexing, workspace-layout, verify]
   scenario-writer:
     skills: [test-design, verify]
   hygiene:

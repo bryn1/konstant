@@ -17,10 +17,13 @@ this be a skill?" but "does it earn its place in the index?"
 4. **A description that says when**, not just what: it is all the model sees when deciding to load
    it. Lead with the use case; say when not to load it if it shadows another skill.
 5. **An owner**: which task types load it (`skills:` in `catalog/types.yaml`), or the orchestrator
-   (`roles:`). If only one project needs it, it belongs in that project, not the catalog.
+   (`roles:`). If only one project needs it, it belongs in that project, not the catalog. A new skill
+   is ratified, not self-declared: the owner agrees it is worth the maintenance before it enters the
+   catalog — "this seems useful" is not a reason.
 
-Not a skill: a one-off task, something agents already do well, a decision (write an ADR), or a
-procedure for one project (its repository).
+Not a skill: a one-off task, something agents already do well, a decision (write an ADR), a procedure
+for one project (its repository), or something simpler than a skill (a one-line rule in a profile, a
+checklist row in an existing skill, a comment in the relevant code).
 
 ## Format
 
