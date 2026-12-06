@@ -4,14 +4,41 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
+One word per mechanism: the size-tier / intake-card / closed-researcher mechanism now answers
+to "intake" everywhere — the word the repo already speaks (intake card, factory intake). On
+real boards "triage" means claiming workspaces before bulk grooming, and users trained on
+konstant carried the wrong word out. Two hygiene-gate fixes ride along from the same audit.
+
 ### Changed
-- **The mechanism formerly named "triage" answers to "intake"** (MC 13154): size tiers, the
-  intake card, the closed researcher and the licence table live in `konstant/intake/`, the
-  docs sections are renamed, and the config section `[triage]` is `[intake]` (keys unchanged:
-  `fanout_min`, `prior_limit`, `research`). For config files: a `konstant.toml` still carrying
-  `[triage]` REFUSES with an error naming `[intake]` — no alias is accepted; move your keys.
-  On real boards "triage" means claiming workspaces before bulk grooming; that word names
-  nothing here.
+- **BREAKING — "triage" → "intake", everywhere the mechanism lived** (MC 13154):
+  `src/konstant/triage/` is `src/konstant/intake/`, the board API module likewise, the
+  `docs/CONCEPTS.md`/`docs/DESIGN.md` sections are renamed, and the catalog and tests
+  converged on the repo's own intake vocabulary. The config section `[triage]` is `[intake]`
+  (keys unchanged: `fanout_min`, `prior_limit`, `research`) — a hard rename with no alias:
+  a `konstant.toml` still carrying `[triage]` stops the command with an error naming
+  `[intake]`; move your keys. The migration file renamed too (`0006_triage.sql` →
+  `0006_intake.sql`), and because the migrator keys on the numeric version, applied DBs are
+  unaffected. Kept vocabulary: the skills `findings-triage` and `security-scan-triage` and
+  the security sense of "triage" name different, real meanings — untouched.
+  **This is the breaking change.**
+- **The hygiene rule counts shebang-header executables regardless of extension**: a file
+  whose first line starts with `#!` is source, so extensionless executables (the
+  `bin/konstant` class) are now length-gated; they were invisible to both legs before.
+  Expect new findings where such files sit over a threshold.
+- **Dead `[gate.hygiene]` knobs deleted**: `target` and `tests` were type-checked but
+  consumed by nothing — an owner could set them and nothing happened. `[gate.hygiene]` now
+  carries exactly the two wired thresholds `{hard, grown}`, and naming a removed or unknown
+  hygiene key fails closed (`unknown key 'gate.hygiene.target'`).
+
+### Known limits
+- The flat `hits` alias removal in recall and the supersede-drop are still deferred — the
+  envelope states "no supersede information" honestly until the drop lands (both unchanged
+  from 0.6.1).
+- The default harness remains `claude`; `dsh` is documented and selectable, and which name is
+  the default is still an open product decision (unchanged).
+- Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
 
 ## [0.6.1] - 2026-12-06
 
