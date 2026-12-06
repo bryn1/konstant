@@ -58,3 +58,12 @@ curl -fsSL https://github.com/bryn1/konstant/releases/latest/download/get.sh | b
 
 Nothing in this release changes a config key or a stored format; `bin/konstant doctor`
 reports the state after upgrading. Full details: [CHANGELOG.md](CHANGELOG.md).
+
+## Post-release note (2026-12-06)
+
+The first tag-triggered CI run on v0.5.0 caught one pre-v0.4.0 golden on the
+shell end-to-end path that pytest never runs (`tests/e2e/factory.sh` pinned
+`[gate] max_resumes = 0`, so the plan-challenge stale-pin refresh was refused
+and the level-5 goal loop reported "greeter stuck"). Fixed on main in
+f06185a; the shipped artifact itself (board, gate, catalog) was unaffected —
+the pytest legs on the tag were green (1980 passed).
