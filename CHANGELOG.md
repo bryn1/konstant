@@ -4,6 +4,41 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-06
+
+Two things the 0.6.0 known limits left on the table: every recall now says what it could not
+see before you weigh its hits, and researcher phases work again when the Python interpreter
+comes from a uv-style install.
+
+### Added
+- **Four-key recall envelope on every memory producer surface**: `evidence` (the labelled
+  hits), `derived` (how they were ranked), `limitations` (what this recall itself could not
+  see — a fallback mode, a pool scope, the top-N cut, notes it does not serve) and `unknowns`
+  (what it could not answer and the board may still hold). The board service, the factory's
+  read-only memory view, the MCP tools and the intake card's PRIOR WORK note all emit it, from
+  one shared wrap, so the producers cannot diverge. **Additive**: the flat `hits`/`mode` keys
+  stay — consumers reading `evidence`/`limitations` gain the "what recall could not see" line
+  before weighing hits, everything else reads exactly as before. Store-hygiene rules (never a
+  secret, a line number or a live count) now ship in the MCP instructions as text — a text
+  rule, not a scanner (the scanner is a named defer).
+
+### Fixed
+- **Researcher phases work again when the Python interpreter is reached through a symlink
+  under `$HOME`** (uv-style standalone installs): the jail's home-masking matches kept roots
+  against each path's `realpath` too, so the intermediate symlink is no longer masked and the
+  sandbox no longer tmpfs-mounts the real interpreter directory behind it. The symptom was
+  research tasks ending in state `empty` with no error. This resolves the 0.6.0 test-note
+  about `tests/triage/test_research.py` under a standalone uv-built interpreter.
+
+### Known limits
+- Supersede-tracking is deferred: the envelope states "no supersede information" honestly
+  until the drop mechanism lands — a hit a later note overtook is still listed.
+- The flat `hits` alias retires in its own named release, not here; both keys ship until
+  then, so consumers can adopt the envelope at leisure.
+- The default harness remains `claude`; `dsh` is documented and selectable, and which name is
+  the default is still an open product decision (unchanged).
+- Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
+
 ## [0.6.0] - 2026-12-06
 
 One skill per concern: the nine duplicated same-subject skill pairs the 0.5.0 known limits
