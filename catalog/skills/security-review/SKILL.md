@@ -25,7 +25,9 @@ Rank every finding CRITICAL / HIGH / MEDIUM / LOW with `file:line`, impact and f
 - **Trace each untrusted input** (parameters, headers, uploads, documents, chat messages) to every
   sink: SQL (parameterised end to end, or injection), filesystem (normalise, then check against an
   allow-listed root: path traversal), outbound URL (allow-list destinations, block internal ranges:
-  SSRF), deserialisation (safe loaders only; never `pickle` or unsafe YAML on untrusted bytes).
+  SSRF), deserialisation (safe loaders only; never `pickle` or unsafe YAML on untrusted bytes),
+  shell and templates (never interpolate untrusted text into a command line or a template source:
+  argument vectors, sandboxed template mode), XML (external entities and DTDs off: XXE).
 - **Authorization before work**: authenticate -> authorize with an ownership check on the specific
   object -> validate -> rate-limit -> act. Work done before the check is an oracle or an
   exhaustion vector. A role alone is not an ownership check.
@@ -50,7 +52,8 @@ Rank every finding CRITICAL / HIGH / MEDIUM / LOW with `file:line`, impact and f
 ## Host and credential hygiene
 
 - Privilege grants are minimal (one user, one command, no wildcards, no environment passthrough to
-  a shell) and validated before install (skill `infra-hardening`).
+  a shell) and validated before install; a firewall's policy must be deny-by-default — inbound
+  closed except explicitly published ports — and survive a reboot (skill `infra-hardening`).
 - Secrets live in owner-only files referenced by path; a secret in a world-readable or committed
   file is CRITICAL, and anything pushed to a remote counts as exposed.
 - "It is all local" bounds who picks something up, not what it unlocks. Enumerate local-to-public
