@@ -19,7 +19,7 @@ def test_agents_list_json(workspace):
     assert r.returncode == 0, r.stderr
     data = json.loads(r.stdout)
     assert len(data["types"]) == 11 and len(data["agents"]) == 14   # + intake, planner, scenario writer, da, hygiene
-    assert len(data["skills"]) == 53 and len(data["workflows"]) == 11 and data["bijection"]
+    assert len(data["skills"]) == 50 and len(data["workflows"]) == 11 and data["bijection"]
     assert data["types"]["code"] == {"agent": "coder", "deliverable": "build",
                                      "workflow": "workflow-code",
                                      "skills": data["types"]["code"]["skills"]}

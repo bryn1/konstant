@@ -1,8 +1,16 @@
 ---
 name: fan-out
-description: Hand a phase to a subagent and get a verifiable result back - pick the agent by task type, write a self-contained brief (what, skills, read, write, DoD, constraints), keep children as leaves, parallel only for independent work, wait for every child, then verify the artifact yourself. Load before spawning any subagent.
+description: Decide whether to fan out, then hand a phase to a subagent and get a verifiable result back - pick the agent by task type, write a self-contained brief (what, skills, read, write, DoD, constraints), keep children as leaves, parallel only for independent work, wait for every child, then verify the artifact yourself. Load before spawning any subagent.
 ---
 # Fan-out: brief a child, get a pointer, verify the artifact
+
+## Whether to fan out at all
+
+Fan out only when the pieces are genuinely independent (different files or concerns), each has its
+own checkable DoD, and running them in sequence would bottleneck. Do NOT when a piece needs another's
+output, when briefing and verifying N children costs more than the work itself, or when the task is
+small enough to do inline. Keep the count small — 2 to 4 well-scoped children beat many shallow ones;
+every extra child is another brief to write and another artifact to verify.
 
 ## The mechanism
 

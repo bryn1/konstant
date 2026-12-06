@@ -26,7 +26,7 @@ types:
     summary: Security review with ranked findings and a verdict.
     keywords: '\b(security|secur\w*|harden\w*|pentest|threat model|vulnerab\w*|exposure|secret leak|authz|authn|injection)\b'
     workflow: security
-    skills: [security-review, security-scan-triage, security-audit-workflow, security-review-reasoning, infra-hardening, external-exposure-gate, exposure-gate, workspace-layout, verify]
+    skills: [security-review, security-scan-triage, security-audit-workflow, security-review-reasoning, infra-hardening, exposure-gate, workspace-layout, verify]
     read_only: true
     done_rows: false
     phases:
@@ -55,7 +55,7 @@ types:
     summary: User or developer documentation written from the artifacts.
     keywords: '\b(documentation|readme|tech[- ]writer|write[- ]up|runbook|handbook|changelog|user guide|api docs)\b|\b(write|update|produce) (the |an? )?(docs?|document|adr)\b'
     workflow: docs
-    skills: [doc-hygiene, citation-discipline, adr, adr-authoring, feedback-improvement, workspace-layout, verify]
+    skills: [doc-hygiene, citation-discipline, adr, feedback-improvement, workspace-layout, verify]
     read_only: false
     done_rows: false
     phases:
@@ -177,7 +177,7 @@ types:
       - {agent: architect, step: close, verdict: ARCH-verdict.md, task: architecture doc matches reality; hygiene holds}
 roles:
   orchestrator:
-    skills: [board, file-a-child-card, fan-out, findings-triage, brainstorm, exposure-gate, skill-authoring, project-orchestration, skill-creation-gate, skill-selection, subagent-fanout, vault-indexing, workspace-layout, verify]
+    skills: [board, file-a-child-card, fan-out, findings-triage, brainstorm, exposure-gate, skill-authoring, project-orchestration, skill-creation-gate, skill-selection, vault-indexing, workspace-layout, verify]
   scenario-writer:
     skills: [test-design, verify]
   hygiene:

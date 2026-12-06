@@ -15,7 +15,10 @@ ADRs. Test: will someone come back in six months and wonder why?
 
 `docs/adr/adr-NNNN-<slug>.md` in the project, indexed in `docs/adr/README.md` (number, title, status,
 date, board job). Take the highest number + 1, zero-padded; never reuse or renumber; write the file
-and its index row in the same commit, so two authors cannot claim one number unnoticed.
+and its index row in the same commit, so two authors cannot claim one number unnoticed. Claim the
+number as you take it: write the file with its number *before* finishing other work. No write access
+to the shared repo? Draft with a placeholder number and hand it to whoever has write access to
+allocate the final one.
 
 ## Template (one format, never a second)
 
@@ -49,6 +52,24 @@ Implementation detail belongs in the board job, not the record.
 
 ## Lifecycle
 
-DRAFT -> PROPOSED (author done) -> ACCEPTED or REJECTED, decided by the owner only; an agent never
-marks its own ADR accepted. A changed decision gets a new ADR that supersedes the old; the old one
-stays, its status line updated to `SUPERSEDED by ADR-MMMM`, never deleted or rewritten.
+DRAFT -> PROPOSED (author done) -> ACCEPTED or REJECTED, decided by the owner only; the owner is the
+only accept authority and an agent never marks its own ADR accepted. **The draft must precede the
+decision**: an ADR written after the fact is a rationalisation, not a record. A detail that is stale
+while the decision still binds is `AMENDED <date>` in place; a reversed decision or a gone premise
+gets a NEW ADR that supersedes the old, which stays with its status line set to `SUPERSEDED by
+ADR-MMMM`, never deleted or rewritten.
+
+## Evidence discipline
+
+Label every factual claim: VERIFIED (read this session — file, command output, probe), UNVERIFIED
+(inferred, not checked), ASSUMED (reasonable but unconfirmed — say so), BLOCKED (name what blocked
+it). Cite `file:line` or the probe output. Never invent evidence; a fact with no artifact behind it
+is a guess, not a load-bearing one.
+
+## What actually makes ADRs get written
+
+A rule in a document does not cause an ADR; structure does. One gets written when the task record
+names it as a required artifact (the task cannot close without it) or a later task reads it as an
+input (a missing one structurally blocks the next step). What does not: this skill on its own, a soul
+rule, or a git pre-commit hook (the author may not be committing from a checkout). Recognising work as
+decision-class happens at task-filing time and takes judgement — that is the honest limit.
