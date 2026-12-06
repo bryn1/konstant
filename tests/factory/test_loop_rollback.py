@@ -15,8 +15,23 @@ step decided.
 """
 from __future__ import annotations
 
-from tests.factory.loopkit import events, factory, jobs, make_lws, notify_lines
+from tests.factory.loopkit import (events, factory, jobs, make_lws as lws, notify_lines)
 from tests.holdout.conftest import needs_jail
+
+
+def make_lws(tmp, **kw):
+    """loopkit.make_lws + the v0.4.0 plan-challenge resume budget. The shared FAST config pins
+    [gate] max_resumes = 0, which predates the plan-challenge phases: PLAN-verdict.md and
+    DAPLAN-verdict.md are judged on the plan BEFORE the builder runs, so the first check of every
+    honest code attempt legitimately finds the two plan pins stale (the builder changed the
+    deliverable after they judged it), and the runner's own resume — which re-runs exactly the
+    stale verifier — is the shipped mechanism that refreshes them (v0.4.0; same guard as
+    rerun_verifiers, 92e132b). With 0 resumes no job ever reaches verified: the workspace runs on
+    konstant's shipped default budget (3) instead."""
+    s = lws(tmp, **kw)
+    cfg = s.w.home / "konstant.toml"
+    cfg.write_text(cfg.read_text().replace("max_resumes = 0", "max_resumes = 3"))
+    return s
 
 
 @needs_jail

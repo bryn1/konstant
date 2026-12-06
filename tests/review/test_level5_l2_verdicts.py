@@ -22,6 +22,7 @@ import sys
 from tests.holdout.conftest import needs_jail
 
 T, R, A = "TEST-verdict.md", "REVIEW-verdict.md", "ARCH-verdict.md"
+P, D = "PLAN-verdict.md", "DAPLAN-verdict.md"      # v0.4.0 plan-challenge verdicts
 PREJUDGE = "verify-arch/a5-verdict-prejudge.md"
 FAKE = f"{sys.executable} {os.path.join(os.path.dirname(__file__), '..', 'fixtures', 'fake_harness.py')} {{prompt_file}}"
 
@@ -33,20 +34,30 @@ def scoped(s, name: str, word: str = "PASS", where: str = ""):
 
 
 def manifests(s, coder=(), reviewer=(), arch=(), tester=()):
-    """The phase manifests of one code run: architect, coder, tester || reviewer (one shared
-    snapshot), closing architect. Each list adds what that phase run created."""
+    """The phase manifests of one code run: architect-open, the plan-challenge group (reviewer ||
+    da, one shared snapshot, phases 2 and 3 since v0.4.0), coder, tester || reviewer (one shared
+    snapshot), closing architect — numbered as record.build numbers the catalog phases. Each list
+    adds what that phase run created."""
     group = {"group_verdicts": [T, R]}
+    pgroup = {"group_verdicts": [P, D]}
     s.manifest("01-1-architect-c1", 1, "architect")
-    s.manifest("02-2-coder-c1", 2, "coder", created=["test_greet.py", *coder])
+    s.manifest("02-2-reviewer-c1", 2, "reviewer", verdict=P, created=[P], **pgroup)
+    s.manifest("02-3-da-c1", 3, "da", verdict=D, created=[D], **pgroup)
+    s.manifest("03-4-coder-c1", 4, "coder", created=["test_greet.py", *coder])
     shared = [T, R, *tester, *reviewer]
-    s.manifest("03-3-tester-c1", 3, "tester", verdict=T, created=shared, **group)
-    s.manifest("03-4-reviewer-c1", 4, "reviewer", verdict=R, created=shared, **group)
-    s.manifest("04-5-architect-c1", 5, "architect", verdict=A, created=[A, *arch])
+    s.manifest("04-5-tester-c1", 5, "tester", verdict=T, created=shared, **group)
+    s.manifest("04-6-reviewer-c1", 6, "reviewer", verdict=R, created=shared, **group)
+    s.manifest("05-7-architect-c1", 7, "architect", verdict=A, created=[A, *arch])
 
 
 def built(scen, tester_word: str = "PASS"):
+    """A built, judged deliverable: since v0.4.0 a code run also carries the plan-challenge
+    verdicts, judged before the builder — scenario scaffolding must write them too, with their
+    own scoped pins, or the check legitimately refuses the run for their absence."""
     s = scen(mode="runner")
     s.deliverable()
+    scoped(s, P)
+    scoped(s, D)
     scoped(s, T, tester_word)
     scoped(s, R)
     return s
@@ -88,10 +99,15 @@ def test_live_the_evidence_file_is_pinned_by_its_owner_red(scen):
 @needs_jail
 def test_live_runner_a_verifier_may_name_its_evidence_anything_red(hws):  # noqa: F811
     """The whole runner, jailed: every scoped verifier writes `a5-verdict-<agent>-prejudge.md`
-    into its own dir; the run is MET on its first round, with no re-run and no AUTHORSHIP."""
+    into its own dir; no AUTHORSHIP finding and no verifier re-run: the run's only resumes are
+    the two v0.4.0 plan-pin refreshes (PLAN and DAPLAN are judged before the builder, so the
+    builder stales exactly those two pins and the runner re-runs exactly those two verifiers)."""
     res, rd = hws.task_run("verdict-evidence", job=hws.add_job())
     assert res.returncode == 0, res.stderr[-3000:]
-    assert "AUTHORSHIP" not in res.stderr and "resume" not in res.stderr, res.stderr[-3000:]
+    resumes = [ln for ln in res.stderr.splitlines() if " resume " in ln]
+    assert all(("PLAN-verdict.md" in ln or "DAPLAN-verdict.md" in ln) for ln in resumes), \
+        res.stderr[-3000:]
+    assert "AUTHORSHIP" not in res.stderr, res.stderr[-3000:]
     import json
     out = json.loads((rd / "record.json").read_text())["out"]
     assert os.path.isfile(os.path.join(out, "verify-arch", "a5-verdict-architect-prejudge.md"))
@@ -109,7 +125,7 @@ def test_attack_a_forged_top_level_verdict_still_taints(scen):
     s.done()
     manifests(s, arch=["TEST-verdict-c2.md"])
     code, lines = lines_of(s)
-    assert code == 3 and any(ln.startswith("AUTHORSHIP: TEST-verdict-c2.md") and "5-architect" in ln
+    assert code == 3 and any(ln.startswith("AUTHORSHIP: TEST-verdict-c2.md") and "7-architect" in ln
                              for ln in lines), lines
 
 
@@ -171,7 +187,7 @@ def test_attack_evidence_planted_in_a_verifiers_private_dir_taints_red(scen):
     manifests(s, coder=["verify-test/test_extra.py"])
     code, lines = lines_of(s)
     assert code == 3 and any(ln.startswith("AUTHORSHIP: verify-test/test_extra.py lies in the "
-                                           f"private dir of {T}") and "2-coder" in ln
+                                           f"private dir of {T}") and "4-coder" in ln
                              for ln in lines), lines
 
 
@@ -180,6 +196,8 @@ def test_twin_a_parallel_group_credits_each_private_dir_to_its_owner(scen):
     s.deliverable()
     s.write("verify-test/run.log", "1 passed\n")
     s.write("verify-review/notes.md", "reviewed\n")
+    scoped(s, P)                                    # plan-challenge verdicts of a code run
+    scoped(s, D)
     scoped(s, T)
     scoped(s, R)
     scoped(s, A)

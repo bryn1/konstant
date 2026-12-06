@@ -140,9 +140,15 @@ def rws(tmp_path):
 @pytest.mark.parametrize("mode,rc", [("copy-unrecorded", 3), ("copy-gpl", 3),
                                      ("copy-licensed", 0)])
 def test_runner_refuses_copied_code_without_a_compatible_recorded_licence(rws, mode, rc):
+    # runs on the shipped [gate] max_resumes default (3): since v0.4.0 the plan-challenge verdicts
+    # (PLAN, DAPLAN) are judged before the builder, so even an honest run spends its first two
+    # resumes refreshing those pins (the runner re-runs exactly the stale verifier) — pinning 0
+    # resumes could no longer tell "licence clean" (rc 0) from "plan pins stale" (rc 3). A
+    # LICENCE refusal still ends UNMET within that budget: it is producer-owned and the producer
+    # re-runs the same copy.
     res = subprocess.run([sys.executable, "-m", "konstant", "task", "run",
-                          "[type:code] add greet()", "--project", "demo", "--harness", FAKE,
-                          "--max-resumes", "0"], capture_output=True, text=True,
+                          "[type:code] add greet()", "--project", "demo", "--harness", FAKE],
+                         capture_output=True, text=True,
                          env=rws.env(FAKE_HARNESS_MODE=mode), timeout=600, cwd=str(rws.home))
     assert res.returncode == rc, res.stdout + res.stderr
     if rc:

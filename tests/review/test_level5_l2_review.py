@@ -108,10 +108,16 @@ def _run(hws, mode: str):  # noqa: F811
 
 def test_F1_an_empty_producing_phase_is_retried_once_in_its_cycle_red(hws):  # noqa: F811
     """Red on 237521d: the coder's empty run passed as its phase; the run then needed a resume
-    (a cycle) to get the work it never did."""
+    (a cycle) to get the work it never did. Since v0.4.0 an honest run always spends two resumes
+    refreshing the plan-challenge pins (PLAN/DAPLAN are judged before the builder, which then
+    stales exactly those two) — the F1 claim is that the EMPTY RETRY itself costs no resume: the
+    only resumes this run makes are the two plan-pin refreshes."""
     res, ms = _run(hws, "idle-once")
     assert "changed nothing in OUT or the project; retried once" in res.stderr, res.stderr[-3000:]
-    assert res.returncode == 0 and "resume" not in res.stderr, res.stderr[-3000:]
+    assert res.returncode == 0, res.stderr[-3000:]
+    resumes = [ln for ln in res.stderr.splitlines() if " resume " in ln]
+    assert all(("PLAN-verdict.md" in ln or "DAPLAN-verdict.md" in ln) for ln in resumes), \
+        res.stderr[-3000:]
     coder = [m for m in ms if m["agent"] == "coder"]
     assert len(coder) == 1 and coder[0]["retried"] and coder[0]["created"], coder
 

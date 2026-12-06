@@ -43,6 +43,10 @@ def judged_findings(s) -> list:
 def test_5a_evidence_in_a_verifiers_own_dir_does_not_stale_the_others(scen):
     s = scen()
     s.deliverable()
+    # a code run also carries the v0.4.0 plan-challenge verdicts; judged before the builder,
+    # pinned here on the finished state, they stay fresh like every other scoped pin
+    scoped_verdict(s, "PLAN-verdict.md")
+    scoped_verdict(s, "DAPLAN-verdict.md")
     scoped_verdict(s, "TEST-verdict.md")
     scoped_verdict(s, "REVIEW-verdict.md")
     s.write("verify-arch/notes.md", "the architect's second pass, written after both pins\n")
@@ -102,17 +106,24 @@ def test_5a_twin_a_full_pin_still_covers_everything(scen):
 
 # --- 5a: the runner and the jail --------------------------------------------------------------
 
-def _phase_runs(rd, agent: str) -> int:
+def _phase_runs(rd, n: int) -> int:
     return sum(1 for p in (rd / "phases").glob("*.json")
-               if json.loads(p.read_text()).get("agent") == agent)
+               if json.loads(p.read_text()).get("n") == n)
 
 
 @needs_jail
 def test_5a_runner_verifier_evidence_costs_no_re_judge(hws):  # noqa: F811
+    """Since v0.4.0 the run's only resumes are the two plan-challenge refreshes: PLAN (phase 2)
+    and DAPLAN (phase 3) are judged before the builder, so exactly those two phases re-run once
+    (their c2 pins). No other verifier is re-judged: tester (5), reviewer (6) and the closing
+    architect (7) each run exactly once, with evidence in their own dirs."""
     res, rd = hws.task_run("evidence", job=hws.add_job())
     assert res.returncode == 0, res.stderr[-3000:]
-    assert "resume" not in res.stderr, res.stderr[-3000:]
-    assert _phase_runs(rd, "tester") == 1 and _phase_runs(rd, "reviewer") == 1
+    resumes = [ln for ln in res.stderr.splitlines() if " resume " in ln]
+    assert all(("PLAN-verdict.md" in ln or "DAPLAN-verdict.md" in ln) for ln in resumes), \
+        res.stderr[-3000:]
+    assert _phase_runs(rd, 2) == 2 and _phase_runs(rd, 3) == 2      # the plan-pin refreshes
+    assert _phase_runs(rd, 5) == 1 and _phase_runs(rd, 6) == 1 and _phase_runs(rd, 7) == 1
 
 
 @needs_jail
