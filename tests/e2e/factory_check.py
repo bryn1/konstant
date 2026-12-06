@@ -245,8 +245,24 @@ def p1(kw) -> None:
        chain)
     ok(git_rc(t, "merge-base", "--is-ancestor", base, "main") == 0,
        "every move was a fast-forward of the base")
+    idents = git(t, "log", "--format=%ae", f"{base}..main").split()
+    # MC 13170: konstant pushes only its own identity; a merge commit the forge's own account
+    # writes server-side is the platform's, never a person's. No person's email in shipped history.
+    ok(idents and all(a in ("konstant@konstant.invalid", "noreply@github.example")
+                      for a in idents),
+       "shipped history carries only konstant's identity and the forge's merge bot, never a "
+       "person's (MC 13170: the pushing agent, never the owner)", idents)
+    ok(git(t, "log", "-1", "--format=%ae", base) == "e2e@example.com",
+       "the seeded foreign author on the base survives the ships untouched (never rewritten)")
     commits = [kj("job", "show", j["id"])["evidence"]["commit"] for j in jobs]
     by_job = {s["job_id"]: s for s in ships}
+    for j in jobs:
+        tip = by_job[j["id"]]["tip_sha"]          # the branch tip after the merged pull request
+        pushed = tip if git_rc(t, "rev-parse", "-q", "--verify", f"{tip}^2") else \
+            git(t, "rev-parse", f"{tip}^2")        # the head konstant itself pushed
+        ok(git(t, "log", "-1", "--format=%ae", pushed) == "konstant@konstant.invalid",
+           f"job {j['display_id']}: the commit konstant pushed ({pushed[:12]}) is written as "
+           "konstant (MC 13170)")
     for j, c in zip(jobs, commits):
         tip = by_job[j["id"]]["tip_sha"]          # konstant's ship commit (L5-R2 K-03)
         ok(git_rc(t, "merge-base", "--is-ancestor", tip, "main") == 0 and

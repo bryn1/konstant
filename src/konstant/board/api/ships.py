@@ -129,6 +129,7 @@ def board_guard(request: Request, conn, job, body: ShipIn) -> list:
     else:
         rules.append(shiprules.ok("base", f"the target is still at the clone's base {base[:12]}"))
     rules += decision_rules(cfg, conn, job, conf, sealed, body, proj["slug"])
+    rules += identity_rules(cfg, body, proj["slug"])
     if goal is not None and goal["status"] != "active":
         rules.append(shiprules.bad("goal", f"goal {goal['slug']} is {goal['status']}"))
     h = halted(conn)
@@ -179,6 +180,20 @@ def decision_rules(cfg, conn, job, conf, sealed, body, slug) -> list:
         return [shiprules.ok("decision", "approved by the owner for this commit: "
                                          + "; ".join(reasons))]
     return [shiprules.bad("decision", "DECISION: " + "; ".join(reasons))]
+
+
+def identity_rules(cfg, body: ShipIn, slug: str) -> list:
+    """MC 13170 over the board's own ship repository: the commit about to be pushed is konstant's
+    squash (deterministic, so the board recomputes it), and only konstant's own identity ships.
+    Not a 5.4 decision: no approval passes it. A missing commit or base is already named by
+    decision_rules as `import`."""
+    from konstant.factory import shiprepo
+    repo = shiprepo.path_for(cfg, slug)
+    try:
+        head = shiprepo.squash(repo, body.commit, body.pre, "board")
+    except (shiprepo.ShipRepoError, OSError):
+        return []
+    return shiprules.identity_rule(repo, head)
 
 
 @router.post("/api/jobs/{ref}/ships")

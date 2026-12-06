@@ -205,7 +205,11 @@ target's branch, and only to the tree the verifier passed. At level 5 one factor
 **serially per project**. The ship never sends the job's own history: it moves the target to
 konstant's **ship commit**, the verified tree with the clone's base as its only parent (5.1).
 So a ship is always a fast-forward of the commit the job was cloned from. A verified commit that
-does not descend from that base is an owner decision (5.4, REVIEW L5-R2 K-04).
+does not descend from that base is an owner decision (5.4, REVIEW L5-R2 K-04). The ship commit
+must carry **konstant's own identity** (MC 13170): one agent, one identity per repo, never a
+person's. The guard (5.2, `shiprules.identity_rule`, both sides) refuses a ship commit written as
+anyone else by name — no approval passes it — and konstant never rewrites anyone's identity: a
+foreign-authored commit survives byte-identical where it was made, it simply is not what ships.
 
 ### 2.5 New modules and tables (sizes respect the 400-line rule)
 

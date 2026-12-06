@@ -16,6 +16,11 @@ is ok, and the decision rules (5.4) may be ok because the owner approved that ex
 - `history_rule`: the verified commit must descend from the target's tip `pre` (a fast-forward);
   an orphan or unrelated history is an owner decision (REVIEW L5-R2 K-04). What is pushed is never
   that history anyway: the ship moves the target to konstant's own squash commit (shiprepo.squash).
+- `identity_rule`: the commit about to be pushed must carry konstant's own identity (MC 13170:
+  one agent, one identity per repo — the owner's personal identity is never used by an agent).
+  A ship commit written as anyone else refuses the ship BY NAME and nothing moves; konstant
+  never REWRITES anyone's identity: a foreign-authored commit survives byte-identical where it
+  was made (it is not the ship commit, and the job's own history never leaves the host).
 - `secret_findings`: the release scanner's patterns (release/patterns.toml plus a denylist when one
   is configured) over the ADDED lines of every changed text file and over every changed path: a
   finding is an owner decision and nothing is pushed. Findings name the path and the pattern,
@@ -25,6 +30,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import re
 from pathlib import Path, PurePosixPath
 
 try:  # Python >= 3.11
@@ -62,6 +68,7 @@ DECISION_LIST = (
 # package.json keys that make a tool run code (npm scripts and the git-hook managers)
 PACKAGE_KEYS = ("scripts", "husky", "simple-git-hooks", "lint-staged", "pre-commit",
                 "gitHooks", "config")
+_EMAIL_RE = re.compile(r"<([^<>]*)>")       # the angle-addr of a commit's author/committer line
 
 
 def ok(rule: str, reason: str = "ok") -> tuple:
@@ -211,6 +218,34 @@ def history_rule(repo, pre: str, commit: str) -> list:
         return []
     return [f"the verified commit {commit[:12]} does not descend from the target's tip "
             f"{pre[:12]} (unrelated or rewritten history)"]
+
+
+def identity_rule(repo, head: str) -> list:
+    """Rules over the commit about to be PUSHED (MC 13170): only konstant's own identity ships —
+    one agent, one identity per repo, never a person's. A foreign identity refuses the ship by
+    name (an owner approval passes the 5.4 decisions, never this); an unreadable ship commit
+    fails closed. Nothing here ever rewrites a commit object: foreign authors survive untouched
+    (the ship commit is konstant's squash, shiprepo.squash, and the job's history never leaves)."""
+    from konstant.factory import shiprepo
+    agent = shiprepo.IDENT["GIT_AUTHOR_EMAIL"]
+    try:
+        raw = shiprepo.read_batch(repo, [head])[head][1].decode("utf-8", "replace")
+    except (shiprepo.ShipRepoError, KeyError, UnicodeError):
+        return [bad("identity", f"refused: ship commit {head[:12]} cannot be read to check whose "
+                                "identity it carries (fail closed, nothing pushed)")]
+    people = [ln for ln in raw.split("\n\n", 1)[0].splitlines()
+              if ln.startswith(("author ", "committer "))]
+    wrong = [f"author {m.group(1)}" for ln in people if ln.startswith("author ")
+             for m in [_EMAIL_RE.search(ln)] if m and m.group(1) != agent] + \
+            [f"committer {m.group(1)}" for ln in people if ln.startswith("committer ")
+             for m in [_EMAIL_RE.search(ln)] if m and m.group(1) != agent]
+    if len(people) != 2 or wrong or not all(_EMAIL_RE.search(ln) for ln in people):
+        who = "; ".join(wrong) or "no readable author/committer identity"
+        return [bad("identity", f"refused: the ship commit {head[:12]} is written as {who}; "
+                                f"konstant pushes only its own identity ({agent}). The commit is "
+                                "never rewritten and never pushed: the fix is konstant's own "
+                                "ship commit (shiprepo.squash), which carries that identity")]
+    return [ok("identity", f"ship commit {head[:12]} carries konstant's own identity ({agent})")]
 
 
 def patterns(cfg) -> list:

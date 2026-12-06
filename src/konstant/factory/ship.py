@@ -103,6 +103,7 @@ def prepare(cfg, client, ref) -> dict:
     rules += code_decisions(cfg, client, plan, sealed)
     plan["tgt"] = targets.make(cfg, conf, target, repo, {**job, "commit": commit}, pre)
     rules += plan["tgt"].precheck()
+    rules += shiprules.identity_rule(repo, plan["tgt"].head)
     return plan
 
 
