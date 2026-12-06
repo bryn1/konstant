@@ -154,8 +154,13 @@ cp "$WS/konstant.toml" "$WORK/konstant.base.toml"
 # config GATE SHIP [TAIL]: konstant.toml = the base + [gate] + [ship] lines (+ raw TAIL); the
 # board restarts
 config() {
+  # max_resumes = 3 is konstant's shipped default (config.py): under v0.4.0 plan-challenge the
+  # PLAN/DAPLAN pins are legitimately stale at first check (the builder ran after them), and an
+  # honest run spends its stale-pin refresh resumes; with 0 the refresh is refused and no job
+  # reaches verified (same sync as 6fb3907 on the pytest path). max_cycles = 1 stays: its
+  # in-cycle-retry claim is separate.
   { cat "$WORK/konstant.base.toml"
-    printf '\n[gate]\nmax_cycles = 1\nmax_resumes = 0\n%s\n' "$1"
+    printf '\n[gate]\nmax_cycles = 1\nmax_resumes = 3\n%s\n' "$1"
     printf '\n[ship]\n%s\n' "$2"
     printf '\n%s\n' "${3:-}"; } > "$WS/konstant.toml"
   if [ -f "$WS/var/board.pid" ]; then "$K" board stop >/dev/null; fi
