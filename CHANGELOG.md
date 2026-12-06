@@ -4,6 +4,35 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-06
+
+One agent, one identity per repo — enforced at the ship surfaces, not just in doctrine. Every ship
+now refuses, by commit id, anything that does not carry konstant's own agent identity, and the
+guard is never approvable: it is not a 5.4 decision row.
+
+### Added
+- **The ship identity guard (`shiprules.identity_rule`, MC 13170)**: the commit about to be
+  pushed must carry konstant's own identity (author and committer), wired on **both** ship
+  surfaces — the factory's ship prepare and the board's ships API. A ship commit written as
+  anyone else refuses the ship by name and nothing moves; an unreadable ship commit fails
+  closed. No owner approval passes this rule: an owner approval passes the 5.4 decisions,
+  never identity. Honest framing: this mechanism never rewrote anyone's author email before
+  and still does not — the guard makes that permanence explicit and machine-enforced. A
+  third-party-authored commit survives byte-identical where it was made; it simply is not
+  what ships (the ship commit is always konstant's own squash).
+- **Factory e2e re-pinned to identity per pushed commit**: shipped history is asserted
+  commit-by-commit to carry only konstant's own identity plus the forge's merge bot on a
+  platform merge (the platform's identity, never a person's), and the seeded foreign author
+  on the base is asserted untouched after every ship.
+
+### Known limits
+- The flat `hits` alias removal in recall and the supersede-drop are still deferred — the
+  envelope states "no supersede information" honestly until the drop lands (both unchanged
+  from 0.7.0).
+- The default harness remains `claude`; `dsh` is documented and selectable, and which name is
+  the default is still an open product decision (unchanged).
+- Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
+
 ## [0.7.0] - 2026-12-06
 
 One word per mechanism: the size-tier / intake-card / closed-researcher mechanism now answers
