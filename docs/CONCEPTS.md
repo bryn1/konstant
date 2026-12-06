@@ -499,6 +499,17 @@ sessions left (decisions, pitfalls, how something works), recalled before new wo
   # engine = "chroma"   # optional: vectors in a local Chroma collection
   #                     # (pip install 'konstant[chroma]' into .venv; about 0.5 GB)
   ```
+- **Recall answers in a four-key envelope** (MC 13147): `evidence` (the labelled hits),
+  `derived` (how they were ranked), `limitations` (what the recall itself could not see: a
+  vector fallback, a pool scope, the top-N cut, hand-written notes not served) and `unknowns`
+  (what it could not answer but the board may hold: no vector consulted, no notes matching, no
+  supersede information). The keys sit beside the flat `hits`/`mode` they come with (one additive
+  release; the flat alias retires in its own named one), and every producer emits the same wrap:
+  the board route, MCP `kb_recall` (its rendered text leads with the counts), the scenario
+  writer's view, and the intake card's `PRIOR WORK` header. A reader weighs `evidence` only
+  after `limitations`/`unknowns`: a hit is a lead to verify, never truth. Store hygiene is the
+  same doctrine said, not scanned: never a secret (redacted anyway), never a line number or a
+  live count — distil the durable fact.
 - **One MCP server for every harness**: `bin/konstant mcp memory` (stdio) with three tools:
   `kb_recall` (search), `kb_store` (a short fact), `kb_note` (a named note with links and tags).
   `agents sync` wires it into Claude Code (`--mcp-config`, the tools allowed by name), Codex
