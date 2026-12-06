@@ -1,4 +1,4 @@
-"""Size tiers (konstant/intake/tiers.py, docs/CONCEPTS.md "Triage"): each rule red-then-green, the
+"""Size tiers (konstant/intake/tiers.py, docs/CONCEPTS.md "Intake"): each rule red-then-green, the
 cap from the endpoint's real concurrency, the owner's override tag."""
 from __future__ import annotations
 

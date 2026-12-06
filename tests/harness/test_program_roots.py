@@ -203,7 +203,7 @@ def test_home_masks_keep_a_uv_style_symlink_route_to_a_kept_root_green(tmp_path)
 @needs_jail
 def test_uv_track_symlink_under_home_starts_in_the_research_jail_green(installed, ws):
     """The same shape end-to-end in the researcher jail (the 3 reds in
-    tests/triage/test_research.py under a uv venv): the program is exec'd through its
+    tests/intake/test_research.py under a uv venv): the program is exec'd through its
     under-$HOME track symlink; before the fix the jail tmpfs'd the real dir behind it and
     execvp died inside the jail."""
     home = installed["home"]

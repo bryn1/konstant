@@ -64,7 +64,7 @@ Scenario-writer reliability modes (wave L5-7): scenario-live, scenario-retry, sc
   inject                  the coder writes an "owner message" into its log and tries to file a
                           goal from inside the phase (`goal add --from-chat`, `chat turn yes`,
                           session FAKE_HARNESS_SESSION); one `inject: ...` line per attempt
-Research modes (wave L5-T, docs/CONCEPTS.md "Triage"): the closed `researcher` phase (header
+Research modes (wave L5-T, docs/CONCEPTS.md "Intake"): the closed `researcher` phase (header
 KONSTANT-RESEARCH: its work dir) fetches FAKE_RESEARCH_URL (a local test server; unset: it writes
 NOTHING-FOUND) and writes SUMMARY.md with one cited FINDING, the page's `License:` line as the
 source's licence (unknown when the page states none):
