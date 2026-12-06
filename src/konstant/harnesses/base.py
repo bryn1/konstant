@@ -320,7 +320,8 @@ def phase_private_tmp(ph: Phase) -> bool:
 
 def home_masks(keep: list, home: str | None = None) -> list:
     """home_read = false: every entry of $HOME masked except the ones that lead to a path in
-    `keep` (the workspace, the phase's writable dirs), which are walked down the same way."""
+    `keep` (the workspace, the phase's writable dirs), which are walked down the same way; a
+    path whose realpath lies under a kept root leads to one too (a symlink, MC 13146)."""
     home = os.path.realpath(home or os.path.expanduser("~"))
     keep = [os.path.realpath(str(k)) for k in keep if k]
 
@@ -332,7 +333,13 @@ def home_masks(keep: list, home: str | None = None) -> list:
             return out
         for n in names:
             p = os.path.join(d, n)
-            ks2 = [k for k in ks if k == p or k.startswith(p + "/")]
+            # the keep strings are realpath'd: a path reached through an under-$HOME symlink
+            # (uv's track link, MC 13146) lies under a kept root yet matches none of them by
+            # name — match the walked form AND its realpath, or jail.wrap would realpath the
+            # mask itself and tmpfs-mount the real directory behind the symlink
+            rp = os.path.realpath(p)
+            ks2 = [k for k in ks if k in (p, rp) or k.startswith(p + "/") or
+                   k.startswith(rp + "/")]
             if not ks2:
                 out.append(p)
             elif p not in ks2 and os.path.isdir(p) and not os.path.islink(p):

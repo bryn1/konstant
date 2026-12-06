@@ -173,3 +173,50 @@ def test_interpreter_script_under_home_without_its_roots_cannot_start_red(instal
                      **jail_layout(ph, keep=keep))
     r = start(argv, installed, ws)
     assert r.returncode != 0 and "can't open file" in r.stderr, (r.stdout, r.stderr)
+
+
+def test_home_masks_keep_a_uv_style_symlink_route_to_a_kept_root_green(tmp_path):
+    """MC 13146 (rca312/FINDINGS.md), the masking computation: a uv-installed interpreter is
+    reached through a TRACK SYMLINK under $HOME (`cpython-3.12` -> `cpython-3.12.13`, both
+    under $HOME). The keep strings are realpath'd, so the symlink's NAME matched none of them:
+    home_masks masked it and jail.wrap's realpath of that mask tmpfs-mounted the REAL
+    interpreter dir — `bwrap: execvp …: No such file or directory`. A walked path whose
+    realpath lies under a kept root must stay visible; everything else (here: `private/`)
+    stays masked, and removing the symlink must not change the mask set."""
+    home = os.path.realpath(str(tmp_path / "home"))
+    store = os.path.join(home, ".uv", "python")
+    real = os.path.join(store, "cpython-3.12.13-gnu")
+    os.makedirs(os.path.join(real, "bin"))
+    os.makedirs(os.path.join(real, "lib"))
+    track = os.path.join(store, "cpython-3.12-gnu")      # the uv track symlink, under $HOME
+    os.symlink(os.path.basename(real), track)
+    private = os.path.join(home, "private")
+    os.makedirs(private)
+    keep = [os.path.join(real, "bin"), os.path.join(real, "lib")]   # program_roots' shape
+    masks = base.home_masks(keep, home=home)
+    assert track not in masks                            # RED before the fix: masked anyway
+    assert masks == [private]                            # ... and nothing else gained
+    os.remove(track)                                     # the same shape without the symlink
+    assert base.home_masks(keep, home=home) == [private]
+
+
+@needs_jail
+def test_uv_track_symlink_under_home_starts_in_the_research_jail_green(installed, ws):
+    """The same shape end-to-end in the researcher jail (the 3 reds in
+    tests/triage/test_research.py under a uv venv): the program is exec'd through its
+    under-$HOME track symlink; before the fix the jail tmpfs'd the real dir behind it and
+    execvp died inside the jail."""
+    home = installed["home"]
+    store = home / ".uv" / "python"
+    real = store / "cpython-3.12.13-gnu"
+    (real / "bin").mkdir(parents=True)
+    (real / "lib").mkdir()
+    (real / "lib" / "rt.txt").write_text("stdlib-here\n")
+    exe = real / "bin" / "python3.12"
+    exe.write_text('#!/bin/sh\ncat "$(dirname "$0")/../lib/rt.txt" && echo RAN\n')
+    exe.chmod(0o755)
+    track = store / "cpython-3.12-gnu"
+    track.symlink_to(real.name)
+    argv = base.jailed([str(track / "bin" / "python3.12")], researcher(ws))
+    r = start(argv, installed, ws)
+    assert r.returncode == 0 and r.stdout.split() == ["stdlib-here", "RAN"], (r.stdout, r.stderr)
