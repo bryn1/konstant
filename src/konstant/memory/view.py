@@ -17,7 +17,7 @@ import shutil
 import time
 from pathlib import Path
 
-from konstant.memory import note as note_mod
+from konstant.memory import envelope, note as note_mod
 from konstant.memory.index import Index
 from konstant.memory.vault import Vault, VaultError, safe_rel
 
@@ -79,8 +79,8 @@ class ViewClient:
             from konstant.client import ClientError
             raise ClientError(f"{path}: not available to the scenario writer")
         self.index.sync({})
-        hits, mode = self.index.search(params.get("q", ""), None, False,
-                                       int(params.get("limit") or 8))
+        limit = int(params.get("limit") or 8)
+        hits, mode = self.index.search(params.get("q", ""), None, False, limit)
         try:
             trust = json.loads((self.out.parent / "trust.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -88,7 +88,8 @@ class ViewClient:
         for h in hits:
             h.update(trust.get(h["path"]) or {"trust": "unknown", "verified": None, "job": None})
         hits.sort(key=lambda h: 0 if h.get("verified") else 1)
-        return {"query": params.get("q", ""), "mode": f"{mode}, read-only view", "hits": hits}
+        return {"query": params.get("q", ""), "mode": f"{mode}, read-only view", "hits": hits,
+                **envelope.wrap(hits, mode, limit=limit, shared=True)}
 
     def post(self, path: str, body: dict) -> dict:
         title = note_mod.file_title(body.get("title") or note_mod.title_from(body["text"]))

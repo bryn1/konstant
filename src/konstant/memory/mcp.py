@@ -16,6 +16,7 @@ import os
 import sys
 
 from konstant import __version__
+from konstant.memory import envelope
 
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
 SERVER = "konstant-memory"
@@ -25,7 +26,9 @@ INSTRUCTIONS = ("konstant's memory: kb_recall before you design or decide (prior
                 "others are "
                 "not proven), kb_store a short fact you learned, kb_note a longer note "
                 "with [[wikilinks]]. Memory is a hint, never evidence: check what you recall "
-                "against the code and the board before you rely on it. Never store a secret.")
+                "against the code and the board before you rely on it. Every recall answers in "
+                "an envelope: read limitations/unknowns before weighing the evidence. Never "
+                "store a secret, a line number or a live count.")
 _STR_LIST = {"type": "array", "items": {"type": "string"}}
 
 
@@ -34,7 +37,8 @@ def tool_list() -> list:
         {"name": "kb_recall", "title": "Recall from memory",
          "description": "Search konstant's memory vault (notes of earlier jobs and sessions) "
                         "and return the best matching notes with a snippet. A hint, never "
-                        "evidence.",
+                        "evidence. The answer carries an envelope: read limitations/unknowns "
+                        "before weighing the hits.",
          "inputSchema": {"type": "object", "properties": {
              "query": {"type": "string", "description": "what to look for"},
              "limit": {"type": "integer", "minimum": 1, "maximum": 50},
@@ -46,7 +50,8 @@ def tool_list() -> list:
                         "recalls; the scenario writer's and verifier's go to the sealed pool). "
                         "Refused "
                         "when it carries a secret pattern's value (redacted) or anything from "
-                        "the sealed holdout store.",
+                        "the sealed holdout store. Distil a durable fact: no line numbers, no "
+                        "live counts, never a secret.",
          "inputSchema": {"type": "object", "properties": {
              "text": {"type": "string"}, "title": {"type": "string"}, "tags": _STR_LIST,
              "links": _STR_LIST}, "required": ["text"]},
@@ -72,6 +77,8 @@ def render_hits(res: dict) -> str:
     hits = res.get("hits") or []
     head = f"{len(hits)} note(s) for {res.get('query', '')!r} ({res.get('mode', '')} recall)"
     lines = [head]
+    if envelope.has(res):
+        lines.append(f"limitations/unknowns first: {envelope.counts(res)}")
     for h in hits:
         lines.append(f"- [[{h['title']}]] ({h.get('trust') or h['pool']}; by "
                      f"{h['actor'] or 'unattributed'}, {h['path']}): {h['snippet']}")

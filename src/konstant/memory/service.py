@@ -21,7 +21,7 @@ import time
 from konstant.board import db
 from konstant.board.redact import redact
 from konstant.memory import embed as embed_mod
-from konstant.memory import guard, note as note_mod
+from konstant.memory import envelope, guard, note as note_mod
 from konstant.memory.index import Index
 from konstant.memory.vault import Vault, VaultError, safe_rel
 
@@ -284,7 +284,8 @@ def recall(cfg, db_path, actor, query: str, limit: int = 0, pool: str = "") -> d
     if stats.get("embed_error") and mode == "hybrid":
         mode = f"hybrid (some notes have no vector yet: {stats['embed_error']})"
     return {"query": query, "mode": mode, "hits": hits, "pools": sorted(ns),
-            "shared": share(cfg)}
+            "shared": share(cfg),
+            **envelope.wrap(hits, mode, limit=limit, shared=share(cfg), pool=pool)}
 
 
 def recent(cfg, db_path, actor, limit: int = 20, pool: str = "") -> dict:
