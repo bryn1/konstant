@@ -102,8 +102,8 @@ DEFAULTS: dict = {
         # rest (unset: [harness] timeout_s). No limit on the goal itself (owner decision Q5)
         "phase_timeout_s": {"tester": 7200, "reviewer": 7200},
     },
-    # triage (konstant/intake/, CONCEPTS "Triage"): research "required" | "off" (doctor WARNs)
-    "triage": {"fanout_min": 3, "prior_limit": 5, "research": "required"},
+    # intake (konstant/intake/, CONCEPTS "Intake"): research "required" | "off" (doctor WARNs)
+    "intake": {"fanout_min": 3, "prior_limit": 5, "research": "required"},
     # sealed holdout scenarios (docs/LEVEL5.md 3): each default is ONE key, so an owner answer to
     # the open questions (LEVEL5 9) is a config change
     "holdout": {
@@ -192,6 +192,10 @@ DEFAULTS: dict = {
 # Tables whose keys are free-form (user data), not a schema.
 _FREE_TABLES = {("harness", "env"), ("harness", "types"), ("factory", "defaults"),
                 ("confinement",), ("gate", "phase_timeout_s")}
+# Sections renamed outright, no alias (MC 13154): an old section name must stop the command and
+# name the new home, never be accepted (a silent rename would let a stale [triage] keep steering
+# the mechanism unnoticed) and never be ignored (an unknown section already fails closed: _merge).
+RENAMED_SECTIONS = {"triage": "intake"}
 HARNESS_NAMES = ("claude", "codex", "gemini", "dsh", "command")
 TYPE_OVERRIDE_KEYS = ("name", "model", "command")
 
@@ -249,6 +253,10 @@ def _merge(base: dict, over: dict, where: tuple = ()) -> dict:
         here = where + (key,)
         name = ".".join(here)
         if key not in base:
+            new = RENAMED_SECTIONS.get(key) if here == (key,) else None
+            if new:
+                raise ConfigError(f"{CONFIG_NAME}: section [{key}] was renamed [{new}]: move "
+                                  f"your [{key}] keys to [{new}] (no alias is accepted)")
             raise ConfigError(f"{CONFIG_NAME}: unknown key '{name}'")
         default = base[key]
         if isinstance(default, dict):
@@ -293,7 +301,7 @@ def _validate(data: dict, path) -> None:
     check_holdout(data["holdout"], path)
     check_factory(data, path)
     check_memory(data["memory"], path)
-    check_triage(data, path)
+    check_intake(data, path)
     from konstant import confinement
     try:
         confinement.parse(data["confinement"], Path(path).parent)
@@ -365,7 +373,7 @@ def check_ship(s: dict, path) -> None:
         raise ConfigError(f"{where} post_probes must be `PROBE: ...` lines")
 
 
-def check_triage(data: dict, path) -> None:
+def check_intake(data: dict, path) -> None:
     from konstant.intake import tiers
     why = tiers.check_config(data)
     if why:

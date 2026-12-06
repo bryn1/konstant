@@ -123,7 +123,7 @@ def test_runner_parallel_phases_never_exceed_the_endpoint_slots():
 
 def test_config_refuses_a_bad_triage_value(tmp_path):
     from konstant import config
-    (tmp_path / "konstant.toml").write_text('[triage]\nresearch = "sometimes"\n')
+    (tmp_path / "konstant.toml").write_text('[intake]\nresearch = "sometimes"\n')
     with pytest.raises(config.ConfigError, match="research"):
         config.load(tmp_path)
     (tmp_path / "konstant.toml").write_text("[harness]\nmax_concurrency = -1\n")

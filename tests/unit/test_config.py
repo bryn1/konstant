@@ -24,6 +24,8 @@ def test_values_override(tmp_path):
 @pytest.mark.parametrize("text,needle", [
     ("[board]\nprot = 1\n", "unknown key 'board.prot'"),
     ("[bord]\n", "unknown key 'bord'"),
+    # the mechanism renamed triage -> intake (MC 13154): the old section refuses, naming [intake]
+    ("[triage]\nfanout_min = 5\n", r"section \[triage\] was renamed \[intake\]"),
     ('[board]\nport = "8470"\n', "must be int"),
     ("[board]\nport = true\n", "must be int"),
     ("[gate]\nverify_after_close = 1\n", "must be bool"),

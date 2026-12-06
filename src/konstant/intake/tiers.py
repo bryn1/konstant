@@ -19,7 +19,7 @@ Order (first match wins):
      (`factory-unsuitable: ...`) and the size rules decide.
   4. max: a whole-scope signal ("the entire codebase", "every module", "all services", ...), or
      more independent parts than the cap.
-  5. fanout: at least `[triage] fanout_min` independent parts (list items, distinct file paths, an
+  5. fanout: at least `[intake] fanout_min` independent parts (list items, distinct file paths, an
      explicit count such as "12 modules"), counted before the DoD section.
   6. agent.
 
@@ -73,14 +73,14 @@ RESEARCH_POLICIES = ("required", "off")
 
 
 def check_config(data: dict) -> str:
-    """'' or why [triage] / [harness] max_concurrency is refused (config.check_triage)."""
-    t = data["triage"]
+    """'' or why [intake] / [harness] max_concurrency is refused (config.check_intake)."""
+    t = data["intake"]
     if t["research"] not in RESEARCH_POLICIES:
-        return f"[triage] research = {t['research']!r}: one of {', '.join(RESEARCH_POLICIES)}"
+        return f"[intake] research = {t['research']!r}: one of {', '.join(RESEARCH_POLICIES)}"
     if not 2 <= t["fanout_min"] <= 100:
-        return f"[triage] fanout_min = {t['fanout_min']}: must be 2-100"
+        return f"[intake] fanout_min = {t['fanout_min']}: must be 2-100"
     if not 0 <= t["prior_limit"] <= 20:
-        return f"[triage] prior_limit = {t['prior_limit']}: must be 0-20"
+        return f"[intake] prior_limit = {t['prior_limit']}: must be 0-20"
     mc = data["harness"]["max_concurrency"]
     if not 0 <= mc <= 4096:
         return f"[harness] max_concurrency = {mc}: must be 0 (unknown) - 4096"
@@ -161,7 +161,7 @@ def keyword_type(task: str, cat) -> str:
 def decide(task: str, ttype, why: str, cat, cfg_data: dict, bound: bool = False) -> tuple:
     """(type, why, Tier). `ttype` None = the classifier said small. `bound`: the run works on one
     board job (a job is one unit: never factory)."""
-    tri = cfg_data.get("triage") or {}
+    tri = cfg_data.get("intake") or {}
     fan_min = max(2, int(tri.get("fanout_min", 3)))
     cap, src = cap_of(cfg_data["harness"])
     parts, signal = parts_of(task)

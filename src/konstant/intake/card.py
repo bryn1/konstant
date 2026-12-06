@@ -15,7 +15,7 @@ It answers the orchestrator's first questions in order:
   5. research_required: a NEW task where nothing was found (no related job or goal, no memory
      hit). An unreachable board is a warning, as for every gate read: no lookup, no requirement
      (the card says so). The plan then
-     starts with the closed researcher phase (research.py); `[triage] research = "off"` turns
+     starts with the closed researcher phase (research.py); `[intake] research = "off"` turns
      that requirement off (doctor WARNs).
 Board reads use the viewer token: the card is information for the planner, never a permission.
 """
@@ -199,7 +199,7 @@ def build(*, task: str, ttype, why: str, tier, project_slug: str = "", project=N
           cfg_data: dict | None = None, goal: str = "") -> dict:
     """The card (a JSON-able dict). `client`: a viewer client, None when there is no board;
     `goal`: the goal an intake run plans (it is not its own prior work)."""
-    tri = (cfg_data or {}).get("triage") or {}
+    tri = (cfg_data or {}).get("intake") or {}
     limit = int(tri.get("prior_limit", 5))
     look = Lookup(client)
     words, paths = keywords(task), named_paths(task)
@@ -236,7 +236,7 @@ def build(*, task: str, ttype, why: str, tier, project_slug: str = "", project=N
         need, rwhy = True, "nothing similar on the board or in memory: research before planning"
     policy = tri.get("research", "required")
     if need and policy == "off":
-        need, rwhy = False, rwhy + " ([triage] research = \"off\": not required here)"
+        need, rwhy = False, rwhy + " ([intake] research = \"off\": not required here)"
     card = {"version": VERSION, "type": ttype, "type_why": why, "tier": tier.as_dict(),
             "continuation": cont, "continuation_why": cwhy, "keywords": words,
             "related": jobs + goals, "prior_work": notes, "memory": mem, "reuse": reuse,

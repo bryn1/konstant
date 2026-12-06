@@ -1,4 +1,4 @@
-"""`konstant doctor` rows for triage (docs/CONCEPTS.md "Triage"): the fan-out cap and where it
+"""`konstant doctor` rows for intake (docs/CONCEPTS.md "Triage"): the fan-out cap and where it
 comes from, and whether the closed researcher can run here."""
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ from konstant.intake import tiers
 
 def rows(cfg) -> list:
     cap, src = tiers.cap_of(cfg.data["harness"])
-    out = [("INFO", "triage",
+    out = [("INFO", "intake",
             f"fan-out cap {cap} typed run(s) at once: {src}"
             + ("" if cfg.data["harness"].get("max_concurrency") else
                "; set [harness] max_concurrency to your endpoint's slots to fan out wider"))]
-    if cfg.data["triage"]["research"] == "off":
-        out.append(("WARN", "research", "[triage] research = \"off\": a new task with nothing "
+    if cfg.data["intake"]["research"] == "off":
+        out.append(("WARN", "research", "[intake] research = \"off\": a new task with nothing "
                     "similar on the board or in memory is planned without web research"))
         return out
     from konstant import jail
