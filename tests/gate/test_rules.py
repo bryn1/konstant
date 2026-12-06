@@ -333,6 +333,34 @@ def test_hygiene_grandfathers_a_file_that_did_not_grow(scen):
     assert "hygiene" not in s.rules()
 
 
+def test_hygiene_red_on_an_extensionless_executable(scen):
+    s = scen().good()
+    s.write("bin/tool", "#!/usr/bin/env python3\n" + "X = 1\n" * 401)
+    s.verdicts()
+    assert any("bin/tool is 402 lines" in ln for ln in s.check()[1])
+
+
+def test_hygiene_red_on_extensionless_executable_that_grew(scen):
+    s = scen(use_git=True)
+    s.write("bin/tool", "#!/bin/sh\n" + "echo 1\n" * 500, s.project)
+    s.commit("bin/tool")
+    s.rec["git_base"] = git(s.project, "rev-parse", "HEAD").stdout.strip()
+    s.save()
+    s.write("bin/tool", "#!/bin/sh\n" + "echo 1\n" * 650, s.project)
+    s.commit("bin/tool")
+    s.good()
+    assert any("bin/tool grew to 651 lines (was 501" in ln for ln in s.check()[1])
+
+
+def test_hygiene_ignores_extensionless_files_without_a_shebang(scen):
+    s = scen().good()
+    s.write("payload", "X = 1\n" * 500)
+    s.write("vendor/tool", "#!/usr/bin/env python3\n" + "X = 1\n" * 401)
+    s.write("thing.min.js", "#!/usr/bin/env node\n" + "X = 1\n" * 401)
+    s.verdicts()
+    assert "hygiene" not in s.rules()
+
+
 # --- verified ----------------------------------------------------------------------------
 def _job(status, *verdicts):
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 1))
