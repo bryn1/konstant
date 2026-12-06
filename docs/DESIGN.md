@@ -83,7 +83,7 @@ konstant-0.1.0/
                                # ships (the board's ship guard, ship records, follow-up, halt),
                                # factory (the factory view; escalations, ledger, the halt)
       db.py  migrate.py  migrations/0001_init.sql  0002_holdouts.sql  0003_workdir.sql
-                               0004_goals.sql  0005_memory.sql  0006_triage.sql  0007_ships.sql
+                               0004_goals.sql  0005_memory.sql  0006_intake.sql  0007_ships.sql
                                0008_factory.sql
       dod.py                   # DoD extraction from a brief (required) + DoD row lint (warnings)
       policy.py                # role sets + switches from konstant.toml, fail-closed defaults
