@@ -1,4 +1,4 @@
-"""The closed web researcher (konstant/triage/research.py): its summary format, its confinement
+"""The closed web researcher (konstant/intake/research.py): its summary format, its confinement
 (network only, whatever the profile), producers see only konstant's parsed summary, the summary in
 the shared memory pool as `researcher`, and the DoD rule `research`. Web content comes from a
 local http server; no model is called."""
@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from konstant import catalog, config, confinement, jail
-from konstant.triage import research
+from konstant.intake import research
 from tests.cli.conftest import Workspace
 
 REPO = Path(__file__).resolve().parents[2]

@@ -108,7 +108,7 @@ def run(ctx, slug: str, override: str | None = None) -> int:
     rec.update(cwd=str(out.resolve()), intake=True, goal=slug, target=str(target),
                max_jobs=g["spec"]["limits"]["max_jobs"] or "not limited")
     from konstant.cli.task_run import max_parallel, research_step
-    from konstant.triage import card as card_mod, tiers
+    from konstant.intake import card as card_mod, tiers
     cap, src = tiers.cap_of(cfg.data["harness"])
     tier = tiers.Tier("factory", "a goal taken in by konstant intake", 1, cap, src, 0)
     rec["tier"] = "factory"

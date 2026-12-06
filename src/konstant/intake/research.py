@@ -31,7 +31,7 @@ import shutil
 import time
 from pathlib import Path
 
-from konstant.triage import licence
+from konstant.intake import licence
 
 AGENT = "researcher"
 IDENTITY = "researcher"

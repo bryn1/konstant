@@ -20,7 +20,7 @@ in every one of them. A phase may never write any of these paths, whatever the h
   - memory/ (the memory vault, its own git repository; only the board writes it, attributed to
     the identity whose token asked: konstant/memory/) and var/memory/ (its recall index),
   - var/research/ (the closed researcher's work: its raw pages, transcripts and the summary
-    konstant parsed from them: konstant/triage/research.py).
+    konstant parsed from them: konstant/intake/research.py).
 
 SEALED (docs/LEVEL5.md 2.3, 3.3) lists what no phase may even READ: the holdout store
 var/holdout/, the memory vault memory/ and its index var/memory/ (a phase reaches memory only
@@ -51,7 +51,7 @@ FILES = ("konstant.toml", "install.sh", "get.sh", "pyproject.toml", "AGENTS.md",
 # it (var/memory/: the recall index and the optional vectors hold every note's text, the sealed
 # pool's included: REVIEW L5-R1 H-03) and the research store
 # (the closed researcher's raw pages and transcripts: producers get only its parsed, cited
-# summary; konstant/triage/research.py)
+# summary; konstant/intake/research.py)
 SEALED = ("var/holdout", "memory", "var/memory", "var/research")
 # inside a git repository a shell may commit to: the parts that make git run commands or rewrite
 # which objects a commit reaches (config: core.hooksPath/sshCommand/filter/alias; hooks; info:

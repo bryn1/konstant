@@ -66,7 +66,7 @@ DEFAULTS: dict = {
         "stdin": False,
         "timeout_s": 3600,
         "max_parallel": 2,
-        # the endpoint's real slots: fan-out cap = this // max_parallel runs (triage/tiers.py)
+        # the endpoint's real slots: fan-out cap = this // max_parallel runs (intake/tiers.py)
         "max_concurrency": 0,
         "env": {},
         "env_passthrough": [],   # host env names (NAME*) a closed phase keeps (REVIEW H-05)
@@ -102,7 +102,7 @@ DEFAULTS: dict = {
         # rest (unset: [harness] timeout_s). No limit on the goal itself (owner decision Q5)
         "phase_timeout_s": {"tester": 7200, "reviewer": 7200},
     },
-    # triage (konstant/triage/, CONCEPTS "Triage"): research "required" | "off" (doctor WARNs)
+    # triage (konstant/intake/, CONCEPTS "Triage"): research "required" | "off" (doctor WARNs)
     "triage": {"fanout_min": 3, "prior_limit": 5, "research": "required"},
     # sealed holdout scenarios (docs/LEVEL5.md 3): each default is ONE key, so an owner answer to
     # the open questions (LEVEL5 9) is a config change
@@ -366,7 +366,7 @@ def check_ship(s: dict, path) -> None:
 
 
 def check_triage(data: dict, path) -> None:
-    from konstant.triage import tiers
+    from konstant.intake import tiers
     why = tiers.check_config(data)
     if why:
         raise ConfigError(f"{path}: {why}")

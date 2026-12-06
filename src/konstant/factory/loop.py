@@ -10,7 +10,7 @@ One factory per workspace (factory/proc.py: an flock, a pid-checked pid file). E
      -> the goal paused + BUDGET_STOP;
   5. the actions run: inline board transitions (approve, exhaust, escalate, done) and steps as
      child processes of konstant's own verbs (`intake`, `holdout author`, `task run --job`,
-     `verify`, `ship`), at most cap model steps at once (triage/tiers.py cap_of: [harness]
+     `verify`, `ship`), at most cap model steps at once (intake/tiers.py cap_of: [harness]
      max_concurrency / max_parallel), jobs of one project serially, one ship at a time;
   6. the heartbeat (var/factory/heartbeat.json) and the stall check: no progress for
      [factory] stall_after_s while work is ready or running -> a BLOCKED escalation.
@@ -49,7 +49,7 @@ class Factory:
         f = cfg.data["factory"]
         self.tick_s, self.stall_s = int(f["tick_s"]), int(f["stall_after_s"])
         self.down_after = int(f["down_after_s"])
-        from konstant.triage import tiers
+        from konstant.intake import tiers
         self.cap = tiers.cap_of(cfg.data["harness"])[0]
         self.running: list = []
         self.ticks, self.stopping, self.signals = 0, "", 0

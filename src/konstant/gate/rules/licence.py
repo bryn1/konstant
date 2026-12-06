@@ -1,4 +1,4 @@
-"""Rule `licence` (docs/CONCEPTS.md "Triage"; the table: konstant/triage/licence.py). UNEXCUSABLE.
+"""Rule `licence` (docs/CONCEPTS.md "Triage"; the table: konstant/intake/licence.py). UNEXCUSABLE.
 
 Copied code needs a recorded compatible licence. The run declares each copy as a row in DONE.md or
 OUT/LICENSES.md:
@@ -23,7 +23,7 @@ import re
 from konstant.gate.rules.common import (Finding, Run, blob_text, git_top, has_run_dir, inside,
                                         out_files, worktree_drift)
 from konstant.gate.rules.done import cells
-from konstant.triage import licence
+from konstant.intake import licence
 
 ROW_FILES = ("DONE.md", "LICENSES.md", "LICENCES.md")
 MARK = re.compile(r"(?i)\b(?:copied|adapted|ported|taken|borrowed|vendored|derived|lifted)\s+"
@@ -52,7 +52,7 @@ def rows(run: Run) -> list:
 
 
 def research_urls(run: Run) -> list:
-    from konstant.triage import research
+    from konstant.intake import research
     res = research.load_result(run.workspace or run.run_dir.parent.parent.parent, run.run_dir)
     srcs = ((res or {}).get("parsed") or {}).get("sources") or []
     return [s["url"] for s in srcs if len(s.get("url", "")) >= 12]

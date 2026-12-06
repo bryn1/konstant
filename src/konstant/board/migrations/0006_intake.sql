@@ -1,6 +1,6 @@
--- konstant board schema v6: the intake card (wave L5-T; docs/CONCEPTS.md "Triage"). Applied by
+-- konstant board schema v6: the intake card (wave L5-T; docs/CONCEPTS.md "Intake"). Applied by
 -- konstant.board.migrate. Every non-inline task gets an intake card computed by code before any
--- model plans it (konstant/triage/card.py): type, tier, new or continuation, prior work, reuse
+-- model plans it (konstant/intake/card.py): type, tier, new or continuation, prior work, reuse
 -- candidates, and whether a research step is required. A run bound to a job records its card
 -- here: append-only, the actor is the token's label (never a request field), the card's own
 -- sha256 is recomputed by the board.

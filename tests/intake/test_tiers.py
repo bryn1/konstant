@@ -1,4 +1,4 @@
-"""Size tiers (konstant/triage/tiers.py, docs/CONCEPTS.md "Triage"): each rule red-then-green, the
+"""Size tiers (konstant/intake/tiers.py, docs/CONCEPTS.md "Triage"): each rule red-then-green, the
 cap from the endpoint's real concurrency, the owner's override tag."""
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import pytest
 from konstant import catalog
 from konstant.config import DEFAULTS
 from konstant.gate.classify import classify
-from konstant.triage import tiers
+from konstant.intake import tiers
 
 CAT = catalog.load()
 

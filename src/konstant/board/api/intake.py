@@ -1,4 +1,4 @@
-"""The intake card on a job (wave L5-T; docs/CONCEPTS.md "Triage", konstant/triage/card.py).
+"""The intake card on a job (wave L5-T; docs/CONCEPTS.md "Triage", konstant/intake/card.py).
 
   POST /api/jobs/{ref}/intake-card  {card, run}   record the card a run computed (owner,
                                                    orchestrator: the gate and the runner; never a
@@ -70,7 +70,7 @@ def add_card(ref: str, body: CardIn, request: Request, actor: Actor = Depends(wr
     check_card(card)
     sha = digest(card)
     card["sha256"] = sha
-    from konstant.triage.card import summary
+    from konstant.intake.card import summary
     with db.transaction(request.app.state.db_path) as conn:
         job = load_job(conn, ref)
         cid = conn.execute(

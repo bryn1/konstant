@@ -28,7 +28,7 @@ import re
 from pathlib import Path
 
 from konstant.memory import envelope
-from konstant.triage import tiers
+from konstant.intake import tiers
 
 VERSION = 1
 WORD = re.compile(r"[a-z][a-z0-9_]{3,}")

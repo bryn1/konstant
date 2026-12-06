@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from konstant import __version__, catalog as catalog_mod
 from konstant.board import migrate, policy as policy_mod, redact
 from konstant.board.api import (factory, goals, holdouts, jobs, lifecycle, memory, projects,
-                                ships, tokens, trail, triage, verify)
+                                ships, tokens, trail, intake, verify)
 from konstant.config import Config
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -72,7 +72,7 @@ def create_app(cfg: Config) -> FastAPI:
                           for k, v in cat.types.items()},
                 "review_types": cat.review_types}
 
-    for mod in (projects, jobs, lifecycle, verify, trail, tokens, holdouts, goals, memory, triage,
+    for mod in (projects, jobs, lifecycle, verify, trail, tokens, holdouts, goals, memory, intake,
                 ships, factory):
         app.include_router(mod.router)
 

@@ -184,7 +184,7 @@ NO_MCP = "konstant-mcp-none.json"
 
 
 def with_web(argv: list, ph: Phase) -> list:
-    """The closed researcher's phase only (konstant/triage/research.py): the generated settings
+    """The closed researcher's phase only (konstant/intake/research.py): the generated settings
     plus Claude Code's own web tools in the allow list (every other phase keeps them denied under
     dontAsk), written into the phase's run dir (bound read-only into its jail: jail_ro_binds) and
     passed with --settings instead."""

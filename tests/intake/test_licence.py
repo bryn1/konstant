@@ -1,4 +1,4 @@
-"""The licence gate (konstant/triage/licence.py, the DoD rule gate/rules/licence.py): copied code
+"""The licence gate (konstant/intake/licence.py, the DoD rule gate/rules/licence.py): copied code
 needs a recorded compatible licence or the DoD check refuses it. Red-then-green per rule, then
 through the runner with the fake harness's copy modes."""
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from konstant.gate import check
-from konstant.triage import licence
+from konstant.intake import licence
 from tests.cli.conftest import Workspace
 from tests.gate.conftest import Scenario, done_text
 

@@ -369,8 +369,8 @@ def cmd_doctor(ctx) -> int:
         for row in memory_rows(cfg):
             rep.add(*row)
         from konstant.factory.doctor import intake_rows, loop_rows, rows as factory_rows
-        from konstant.triage.doctor import rows as triage_rows
-        for row in factory_rows(cfg) + intake_rows(cfg) + loop_rows(cfg) + triage_rows(cfg):
+        from konstant.intake.doctor import rows as researcher_rows
+        for row in factory_rows(cfg) + intake_rows(cfg) + loop_rows(cfg) + researcher_rows(cfg):
             rep.add(*row)
     return _report(ctx, rep)
 

@@ -38,7 +38,7 @@ def _cfg_data(ctx) -> dict:
 
 
 def cmd_classify(ctx) -> int:
-    from konstant.triage import tiers
+    from konstant.intake import tiers
     cat = _catalog(ctx)
     task = _task_text(ctx)
     t, why = classify_mod.classify(task, cat)
@@ -90,7 +90,7 @@ def _job(ctx, job):
 def prepare(ctx, task: str, mode: str):
     """Classify + run record. Returns (catalog, type, why, rec, run_dir) or a small result."""
     a = ctx.args
-    from konstant.triage import tiers
+    from konstant.intake import tiers
     cat = _catalog(ctx)
     t, why = classify_mod.classify(task, cat)
     from konstant.cli import task_session
@@ -150,9 +150,9 @@ def prepare(ctx, task: str, mode: str):
 
 
 def intake_card(ctx, task, t, why, tier, slug, project, job, how, cat) -> dict:
-    """The intake card (konstant/triage/card.py): computed here, by code, before any phase or
+    """The intake card (konstant/intake/card.py): computed here, by code, before any phase or
     session plans the task."""
-    from konstant.triage import card as card_mod
+    from konstant.intake import card as card_mod
     try:
         client = ctx.client("viewer")
     except (ClientError, OSError):
@@ -271,8 +271,8 @@ def cmd_research(ctx) -> int:
     runner does it itself): the closed researcher, once per run; prints the cited summary the
     session hands its producers (never the raw pages)."""
     from konstant.client import in_task
-    from konstant.triage import card as card_mod
-    from konstant.triage import research
+    from konstant.intake import card as card_mod
+    from konstant.intake import research
     if in_task():
         print("konstant: task research is the orchestrator's step, not a phase's (it starts a "
               "harness of its own)", file=sys.stderr)

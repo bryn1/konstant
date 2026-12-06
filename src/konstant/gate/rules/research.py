@@ -19,7 +19,7 @@ def check(run: Run) -> list:
     card = run.rec.get("card") or {}
     if not card.get("research_required"):
         return []
-    from konstant.triage import research
+    from konstant.intake import research
     res = research.load_result(run.workspace or run.run_dir.parent.parent.parent, run.run_dir)
     if res is None:
         return [Finding("research", "the intake card requires a research step (nothing similar "

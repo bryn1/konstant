@@ -215,15 +215,15 @@ def max_parallel(hcfg: dict) -> int:
 
 
 def research_step(ctx, cat, rec: dict, run_dir, override=None) -> None:
-    """The intake card's research step (konstant/triage/research.py), run by code before any
+    """The intake card's research step (konstant/intake/research.py), run by code before any
     planning phase when the card says nothing similar was found: the closed researcher, whose
     parsed, cited summary (never its raw pages) every phase prompt then carries."""
     card = rec.get("card") or {}
     if not card.get("research_required"):
         return
     from konstant.gate import record as record_mod
-    from konstant.triage import card as card_mod
-    from konstant.triage import research
+    from konstant.intake import card as card_mod
+    from konstant.intake import research
     try:
         client = ctx.client("researcher")
     except (ClientError, OSError):

@@ -89,11 +89,11 @@ CARD_MARK = "=== INTAKE CARD"
 
 
 def card_text(rec: dict) -> str:
-    """The run's intake card (konstant/triage/card.py), after the block: data, not rule text."""
+    """The run's intake card (konstant/intake/card.py), after the block: data, not rule text."""
     if not rec.get("card"):
         return ""
     from konstant.gate.record import konstant_cmd
-    from konstant.triage import card as card_mod
+    from konstant.intake import card as card_mod
     cmd = konstant_cmd("task", "research", rec["run_dir"]) if rec.get("mode") == "interactive" \
         else ""
     text = card_mod.render(rec["card"], research_cmd=cmd)

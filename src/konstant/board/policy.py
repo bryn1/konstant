@@ -22,7 +22,7 @@ WRITE_ROLES = ("owner", "orchestrator", "worker", "verifier")
 # separate actor even where it shares a role: label -> role.
 IDENTITIES = {"planner": "worker", "dod-reviewer": "worker", "scenario": "worker",
               "factory": "orchestrator",
-              # the closed web researcher (konstant/triage/research.py): its phase holds no
+              # the closed web researcher (konstant/intake/research.py): its phase holds no
               # token; konstant stores its cited summary in the shared memory pool as this label
               "researcher": "worker"}
 # every token label (= its file stem): the five role tokens (label = role) plus the identities

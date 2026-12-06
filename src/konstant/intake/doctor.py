@@ -2,7 +2,7 @@
 comes from, and whether the closed researcher can run here."""
 from __future__ import annotations
 
-from konstant.triage import tiers
+from konstant.intake import tiers
 
 
 def rows(cfg) -> list:

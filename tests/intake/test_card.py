@@ -1,4 +1,4 @@
-"""The intake card (konstant/triage/card.py): computed by code before planning, through a real board
+"""The intake card (konstant/intake/card.py): computed by code before planning, through a real board
 (`board start`) and the real CLI: new vs continuation, prior work (memory, verified first), reuse
 candidates, research required when nothing is found, recorded on the job, injected into every
 phase prompt. Each rule red-then-green."""
