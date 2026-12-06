@@ -30,7 +30,7 @@ def test_one_agent_per_type():
 def test_counts_skills_and_workflows():
     cat = catalog.load(SRC, check_files=True)
     skills = sorted(p.name for p in (SRC / "skills").iterdir() if (p / "SKILL.md").is_file())
-    assert len(skills) == 47
+    assert len(skills) == 44
     assert sorted(cat.skill_names()) == skills                     # no orphan, none missing
     workflows = sorted(p.stem for p in (SRC / "workflows").glob("*.md"))
     assert workflows == sorted(TYPES) and [cat.workflow_of(t) for t in TYPES] == list(TYPES)

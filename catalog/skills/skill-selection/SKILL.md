@@ -40,7 +40,7 @@ task types. It is not exhaustive — load additional skills when the task descri
 
 **Security**
 - `security-scan-triage` — run deterministic scanners first
-- `security-review-reasoning` — for manual reasoning after the scanners
+- `security-review` — for manual reasoning after the scanners
 - `security-audit-workflow` — for a full security audit pass
 - `infra-hardening` — for host/infrastructure security
 

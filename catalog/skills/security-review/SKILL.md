@@ -31,6 +31,11 @@ Rank every finding CRITICAL / HIGH / MEDIUM / LOW with `file:line`, impact and f
   exhaustion vector. A role alone is not an ownership check.
 - **Data**: minimal personal data, retention limits, redaction in logs, no internals in errors,
   responses return no more than needed; export and deletion paths where personal data is kept.
+- **Authentication before authorization**: is a protected resource reachable without credentials;
+  do sessions expire, invalidate on logout and resist prediction; are password resets single-use,
+  time-limited and non-enumerable.
+- **Uploads**: validate content-type AND magic bytes (not the extension alone), store outside the web
+  root, and cap the size.
 
 ## Model and agent surfaces
 
@@ -50,6 +55,18 @@ Rank every finding CRITICAL / HIGH / MEDIUM / LOW with `file:line`, impact and f
   file is CRITICAL, and anything pushed to a remote counts as exposed.
 - "It is all local" bounds who picks something up, not what it unlocks. Enumerate local-to-public
   bridges (automatic pushes, sync jobs, backups) and contain the writer, not only the reader.
+- Services that must come back: restart-on-boot enabled, unit hardened (`DynamicUser`,
+  `NoNewPrivileges`), and a monitored health check that alerts when it is down.
+- Is the same secret duplicated? Each copy is another rotation point; prefer one owner-only source.
+
+## Findings format
+
+```
+[CRITICAL | HIGH | MEDIUM | LOW] <category> — <file:line>
+  scenario: <the attack, two lines>
+  evidence: VERIFIED (<command and output>) | UNVERIFIED (reasoned only)
+  fix: <the specific change>
+```
 
 ## Boundary
 

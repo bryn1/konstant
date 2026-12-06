@@ -40,6 +40,9 @@ Vague claims ("auth works") cannot be verified: push back for a checkable one.
   as written, record each exit code. Otherwise report WORKED IN CURRENT WORKSPACE.
 - **Upgrade-safe** means booting the new code against a copy of the existing state, not a fresh
   database.
+- **Negative + boundary**: for every behaviour the system should reject, prove the rejection, and test
+  at and around each numeric limit or state transition (skill `negative-testing`). A claim checked only
+  on the happy path is not VERIFIED.
 
 Save long outputs as files under `OUT/evidence/` and cite the path; a quote alone is weak evidence.
 
@@ -75,3 +78,10 @@ check, not the whole suite) but still counts as a cycle. After three cycles stop
 the claim, the failed checks and their output, what changed each round, and what remains
 unverified. Close only on proof: the evidence file carries a real `VERIFY_EXIT=0`; `verified` is set
 by `konstant verify` alone. End every report with what you deliberately did NOT check.
+
+## Anti-patterns
+
+Reading the author's summary instead of the artifact (a summary is a claim; the artifact is the
+evidence); testing locally when the claim is about a deployed service; skipping the negative cases,
+which is where bugs hide; emitting PASS after verifying only some DoD lines. State which lines were
+verified and which were not — an unchecked line is FAIL or BLOCKED, never PASS to be agreeable.

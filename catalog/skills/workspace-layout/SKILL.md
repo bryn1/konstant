@@ -42,3 +42,25 @@ A project added with an explicit path outside the workspace keeps the same inner
   earlier output with a new dated file in a fresh run directory.
 - **No secrets** in any project or run directory: no tokens, keys, passwords or `.env` contents.
 - Keep a report under about 150 lines; split a larger deliverable into parts inside its OUT.
+
+## Versioned truth
+
+Editing a truth file — a SKILL.md, SOUL.md, AGENTS.md, ARCHITECTURE.md or a registry — or changing a
+host produces a NEW current version; the superseded copy is archived and labelled, never deleted. Move
+it to `docs/archive/<name>-<date>/` with `SUPERSEDED <date>: DO NOT USE — live version: <path>` as its
+first line. Superseding your own earlier output means a new dated file, not overwriting the old.
+
+## Durable versus host-local evidence
+
+Commit a run's durable outputs so they survive a re-clone: root-level `.md` (verdict, evidence, DONE,
+CYCLES), gate/verify scripts and summary logs. Keep bulk host-local: nested scratch clones, build
+caches, raw transcripts, full frame sets, engine output.
+
+## Before you write — checklist
+
+1. Does the project directory already exist (right casing, no persona prefix)? If not, create it at
+   the canonical path.
+2. A source file goes in the project tree under its own conventions.
+3. An architecture statement goes in `docs/ARCHITECTURE.md` — the one home, never a second beside it.
+4. A run's output goes in a fresh `.audits/<stamp>-<slug>/out/` directory, never loose at the root.
+5. Scratch goes in `OUT/.tmp/`; `mkdir -p` the target first, every time.

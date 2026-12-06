@@ -26,7 +26,7 @@ types:
     summary: Security review with ranked findings and a verdict.
     keywords: '\b(security|secur\w*|harden\w*|pentest|threat model|vulnerab\w*|exposure|secret leak|authz|authn|injection)\b'
     workflow: security
-    skills: [security-review, security-scan-triage, security-audit-workflow, security-review-reasoning, infra-hardening, exposure-gate, workspace-layout, verify]
+    skills: [security-review, security-scan-triage, security-audit-workflow, infra-hardening, exposure-gate, workspace-layout, verify]
     read_only: true
     done_rows: false
     phases:
@@ -40,7 +40,7 @@ types:
     summary: Adversarial review of a change or plan - SHIP, FIX or RECONSIDER.
     keywords: '^\s*(?:please\s+)?(audit|review|inspect|assess|critique)\b|\b(an audit of|a review of|post-?mortem|audit the|review the)\b'
     workflow: review
-    skills: [test-quality, contract-audit, failure-taxonomy, findings-triage, replace-a-running-system, business-logic-audit, concurrency-audit, truth-audit, workflow-verify, workspace-layout, verify]
+    skills: [test-quality, contract-audit, failure-taxonomy, findings-triage, replace-a-running-system, business-logic-audit, concurrency-audit, truth-audit, workspace-layout, verify]
     read_only: true
     done_rows: false
     phases:
@@ -67,7 +67,7 @@ types:
     summary: Deploy, services, configuration, scripts that run the system.
     keywords: '\b(infra|deploy\w*|systemd|cron|docker|container|nginx|dns|firewall|backup|migrate|provision)\b|\b(set up|install|configure) (a |the )?(service|server|host|vm)\b'
     workflow: infra
-    skills: [coding-discipline, infra-hardening, exposure-gate, replace-a-running-system, reuse-first, ssh-loop-prevention, runtime-verification, web-app-hosting, workspace-convention, workspace-layout, verify]
+    skills: [coding-discipline, infra-hardening, exposure-gate, replace-a-running-system, reuse-first, ssh-loop-prevention, runtime-verification, web-app-hosting, workspace-layout, verify]
     read_only: false
     done_rows: true
     phases:
