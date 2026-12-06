@@ -1771,7 +1771,7 @@ max_resumes = 3
 test_cmd = "auto"
 cleanup = "warn"               # warn | fail
 verify_after_close = true
-hygiene = { target = 250, hard = 400, tests = 600, grown = 600 }
+hygiene = { hard = 400, grown = 600 }     # the length thresholds the hygiene rule consumes
 jail = true                    # run agent-written tests, verifier re-runs, dsh phases and every phase of a holdout job in bubblewrap
 file_job = false               # a gated dsh session files + claims a job for a typed task naming none
 # the wall clock of ONE phase, per phase agent or task type, `default` for the rest (unset:

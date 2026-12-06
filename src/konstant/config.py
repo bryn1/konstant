@@ -91,7 +91,7 @@ DEFAULTS: dict = {
         "test_project": True,            # set false to skip the project-level pytest leg
         "cleanup": "warn",
         "verify_after_close": True,
-        "hygiene": {"target": 250, "hard": 400, "tests": 600, "grown": 600},
+        "hygiene": {"hard": 400, "grown": 600},   # exactly the knobs rules/hygiene.py consumes
         # run agent-written code (tests, the verifier's re-run, every dsh phase) inside
         # bubblewrap when it works
         "jail": True,

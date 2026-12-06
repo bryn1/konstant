@@ -27,6 +27,7 @@ def test_values_override(tmp_path):
     ('[board]\nport = "8470"\n', "must be int"),
     ("[board]\nport = true\n", "must be int"),
     ("[gate]\nverify_after_close = 1\n", "must be bool"),
+    ("[gate.hygiene]\ntarget = 250\n", "unknown key 'gate.hygiene.target'"),
     ("[verify]\npath_roots = [1]\n", "list of strings"),
     ("[board\n", "konstant.toml"),
 ])
