@@ -4,6 +4,43 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
+One skill per concern: the nine duplicated same-subject skill pairs the 0.5.0 known limits
+promised to dedupe are merged into one canonical skill each, per the repo's own doctrine —
+`catalog/doctrine/base.md`: "replace, do not add beside". The merged-away names disappear from
+the catalog and every generated surface, which is why this is 0.6.0 and not a patch.
+
+### Changed
+- **Nine duplicated skill pairs merged into one canonical skill per concern**
+  (canonical ← merged-away): `adr` ← `adr-authoring`, `exposure-gate` ← `external-exposure-gate`,
+  `fan-out` ← `subagent-fanout`, `reuse-first` ← `reuse-research-gate`,
+  `skill-authoring` ← `skill-creation-gate`, `test-quality` ← `test-quality-audit`,
+  `security-review` ← `security-review-reasoning`, `verify` ← `workflow-verify`,
+  `workspace-layout` ← `workspace-convention`. Each canonical file is the union of the pair —
+  the canonical choice and the substance folded in are documented in each merge commit. The
+  catalog went from 53 skills to 44; generated surfaces from 64 to 55.
+- **The merged-away names are gone** — removed from `catalog/types.yaml`, the skill tree and
+  every generated surface. Anything referencing a retired name (skill lists, prose pointers,
+  surfaces generated before this release) must move to the canonical name, and harness surfaces
+  must be re-generated after upgrading (`bin/konstant agents sync`), because generated skills
+  embed the old names. This is the breaking change.
+- **`security-review` gained its specifics back**: the literal shell/template-injection and XXE
+  sink names and the deny-by-default firewall question — present only in the merged-away twin —
+  were restored to the canonical file, so the merge kept the question a reviewer asks, not just
+  the category it belongs to.
+
+### Known limits
+- Duplicated-pair dedupe is now DONE for skills; no other dedupe is planned for this axis.
+  The open product decisions below are unchanged from 0.5.0.
+- The default harness remains `claude`; `dsh` is documented and selectable, and which name is
+  the default is still an open product decision.
+- Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
+- One test-environment note, stated exactly: `tests/triage/test_research.py` fails under one
+  standalone python 3.12.13 interpreter (a uv-built one) while passing in the CI 3.10 + 3.12
+  matrix and in the release venv. That is a test-environment sensitivity to investigate
+  post-release, not a shipped-artifact defect.
+
 ## [0.5.0] - 2026-12-06
 
 The honesty release: the board stops claiming success it did not earn, the release tag is
