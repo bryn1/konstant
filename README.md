@@ -172,8 +172,8 @@ deleting the folder.
 From a downloaded tarball instead of the one-liner:
 
 ```sh
-sha256sum -c konstant-0.3.0.tar.gz.sha256         # the .sha256 downloaded next to the tarball
-tar xzf konstant-0.3.0.tar.gz && cd konstant-0.3.0
+sha256sum -c konstant-0.5.0.tar.gz.sha256         # the .sha256 downloaded next to the tarball
+tar xzf konstant-0.5.0.tar.gz && cd konstant-0.5.0
 ./install.sh --yes                     # venv, package, config, board DB, tokens, agent files, doctor
 bin/konstant board start               # the board on 127.0.0.1 (port in konstant.toml)
 bin/konstant project add demo --init-git

@@ -4,6 +4,59 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06
+
+The honesty release: the board stops claiming success it did not earn, the release tag is
+graded by CI on the tag itself, and the test suite is green again on the contract v0.4.0
+actually shipped.
+
+### Added
+- **Hygiene role agent** (`catalog/agents/hygiene.md`): consistency and de-staling sweeps over
+  docs, registries and indexes, in the same skeleton as its sibling roles (deliverable contract,
+  discipline, stop condition: remaining stale hits zero or every survivor carries a recorded
+  allow-reason). Registered through the existing catalog roles, so `agents sync`, `agents list`
+  and every generated surface pick it up; the catalog now holds 14 agents.
+- **file-a-child-card skill**: how a sub-step of a job becomes a tracked child job under it, with
+  a DoD line a verifier can settle (`job add --parent`, `job lint` before filing, `--after` for
+  ordering; the depth-2 limit documented as it is). Uses only the existing board mechanisms.
+- **README ↔ catalog consistency test** (`tests/unit/test_catalog.py`): README's task-type count
+  sentence and the `Task types and agents` table are bound to `catalog/types.yaml` — a type
+  added without a README row, or a stale count word, fails in the suite, not in the release.
+  The test binds types and table rows only; counts stated elsewhere stay manually curated.
+
+### Fixed
+- **`board start` fails loud when the port is already in use** (`src/konstant/cli/board.py`):
+  the health poll could pass on another server's `/health`, so the command exited 0 claiming the
+  board had started while its own child died on "address already in use" and left a stale
+  pidfile. It now probes the bind (the same `SO_REUSEADDR` bind uvicorn will attempt) before
+  spawning, exits 1 naming the port, and leaves no pidfile behind; a regression test
+  reproduces the collision.
+- **dev extras declare `httpx2`**: a fresh documented `pip install -e '.[dev]'` could not run
+  the suite, because starlette >= 1.7's `TestClient` imports `httpx2` and every
+  TestClient-based test file failed at collection. `httpx` stays for the older import chain.
+- **The gate runner passes the project's own 400-line hygiene law on its own source**: the
+  phase-prompt concern moves verbatim from `gate/runner.py` to `gate/prompts.py` (401 -> 254 +
+  166 lines; pure move, proven line-by-line against the old file, no behaviour change).
+- **Test goldens across the gate, factory, review and surface suites re-synced to the shipped
+  plan-challenge contract**: v0.4.0 shipped with 33 tests red — those goldens still encoded the
+  pre-plan-challenge phase order. Every moved expectation was reproduced against the shipped
+  runner first (no blanket re-green); the suite is green again on this release.
+
+### Changed
+- **CI grades every release tag on the tag itself**: `on.push` gains `tags: ["v*"]`, so the test
+  matrix runs on tag pushes, not only on main and pull requests. A tag is not GA unless its
+  suite ran on the tag.
+
+### Known limits
+- The skill catalog still carries duplicated same-subject pairs (`adr`/`adr-authoring`,
+  `exposure-gate`/`external-exposure-gate`, `test-quality`/`test-quality-audit`,
+  `security-review`/`security-review-reasoning`, `workspace-convention`/`workspace-layout`,
+  `skill-authoring`/`skill-creation-gate`); deduping them is planned for 0.6.
+- The default harness remains `claude`; `dsh` is documented and selectable, and which name is
+  the default is an open product decision.
+- Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged from
+  0.4.0).
+
 ## [0.4.0] - 2026-11-29
 
 Plan-challenge phase: reviewer and devil's advocate challenge the architect's plan in parallel
