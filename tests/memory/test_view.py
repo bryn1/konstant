@@ -57,6 +57,21 @@ def test_view_reads_the_shared_pool_and_its_notes_land_sealed(mb, tmp_path):
     assert mb.paths("worker", "zebra") == [] and mb.paths("verifier", "zebra") == stored
 
 
+def test_view_recall_carries_the_same_envelope_as_the_board(mb, tmp_path):
+    # R5 parity (MC 13147): the view builds its own dict — it must carry the same four keys
+    mb.store("worker", "greeting lesson: names are used verbatim")
+    drafts = tmp_path / "drafts"
+    drafts.mkdir()
+    env = view.prepare(BoardClient(mb, "scenario"), drafts)
+    vc = view.ViewClient(env[view.VIEW_ENV], env[view.OUT_ENV])
+    res = vc.get("/api/memory/recall", q="greeting")
+    assert {"evidence", "derived", "limitations", "unknowns", "hits", "mode"} <= set(res)
+    assert "read-only view" in res["mode"] and res["evidence"] == res["hits"]
+    board = mb.recall("worker", "greeting").json()
+    assert res["derived"] == board["derived"] and res["unknowns"] == board["unknowns"]
+    assert all(x in board["limitations"] for x in res["limitations"])   # nothing invented
+
+
 def test_view_client_has_no_other_board_route(tmp_path):
     (tmp_path / "v").mkdir()
     (tmp_path / "o").mkdir()

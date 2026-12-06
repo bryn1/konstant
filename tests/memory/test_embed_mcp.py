@@ -57,9 +57,12 @@ class FakeClient:
         self.calls.append(("GET", path, params))
         if self.fail:
             raise ClientError("board unreachable at http://127.0.0.1:1")
-        return {"query": params["q"], "mode": "lexical", "hits": [
-            {"title": "Ports", "pool": "shared", "actor": "worker",
-             "path": "worker/Ports.md", "snippet": "the [port] clashes"}]}
+        hits = [{"title": "Ports", "pool": "shared", "actor": "worker",
+                 "path": "worker/Ports.md", "snippet": "the [port] clashes"}]
+        return {"query": params["q"], "mode": "lexical", "hits": hits, "evidence": hits,
+                "derived": "lexical: ranked by bm25 over the FTS index, verified-job "
+                           "lessons first",
+                "limitations": ["notes konstant did not write are not served"], "unknowns": []}
 
     def post(self, path, body):
         self.calls.append(("POST", path, body))
@@ -90,7 +93,11 @@ def test_mcp_handshake_list_and_call(monkeypatch):
     assert res[0]["result"]["protocolVersion"] == "2025-03-26"
     assert res[0]["result"]["serverInfo"]["name"] == "konstant-memory"
     assert [t["name"] for t in res[1]["result"]["tools"]] == ["kb_recall", "kb_store", "kb_note"]
-    assert "[[Ports]]" in res[2]["result"]["content"][0]["text"]
+    assert "limitations/unknowns" in res[1]["result"]["tools"][0]["description"]
+    text = res[2]["result"]["content"][0]["text"]
+    assert "[[Ports]]" in text
+    # the envelope counts lead the rendered text (MC 13147): limitations/unknowns first
+    assert "limitations/unknowns first: 1 limitation(s), 0 unknown(s)" in text.splitlines()[1]
     assert res[3]["result"]["isError"] is False
     assert c.calls[1] == ("POST", "/api/memory/store", {"text": "x", "title": "", "tags": ["a"],
                                                         "links": [], "run": "20261102-run1"})

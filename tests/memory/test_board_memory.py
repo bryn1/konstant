@@ -37,6 +37,22 @@ def test_store_recall_note_and_attribution(mb):
         conn.execute("DELETE FROM memory_writes")                  # append-only
 
 
+def test_recall_answers_in_the_four_key_envelope(mb):
+    # the additive envelope (MC 13147): four keys beside the flat ones for one release
+    mb.store("worker", "lesson: the zebra parser needs utf-8")
+    r = mb.recall("planner", "zebra").json()
+    assert {"evidence", "derived", "limitations", "unknowns"} <= set(r)
+    assert r["mode"] == "lexical" and r["hits"][0]["path"]              # the flat keys stay
+    assert r["evidence"] == r["hits"]                                   # evidence IS the hit list
+    assert "bm25" in r["derived"] and "verified-job lessons first" in r["derived"]
+    assert "notes konstant did not write are not served" in " ".join(r["limitations"])
+    assert "no vector similarity consulted" in r["unknowns"]
+    assert "no supersede information" in r["unknowns"]                  # the honest v1 line
+    empty = mb.recall("planner", "giraffe").json()
+    assert ("no notes match; the board may still hold work: try job search"
+            in empty["unknowns"])
+
+
 def test_the_token_decides_the_pool_not_the_request(mb):
     r = mb.call("worker", "POST", "/api/memory/store",
                 {"text": "x marks", "pool": "sealed", "title": "../../sealed/verifier/x"})

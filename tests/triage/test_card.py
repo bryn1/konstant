@@ -107,6 +107,7 @@ def test_memory_prior_work_is_recalled_verified_lessons_first(ws):
     assert st == 200
     card = gate(ws, "[type:code] add a pelican renderer to the zork module")["card"]
     assert len(card["prior_work"]) == 2 and card["research_required"] is False
+    assert "; 1 limitation(s), 2 unknown(s)" in card["memory"]   # the envelope counts lead (MC 13147)
     assert card["prior_work"][0]["verified"] is False                 # red: job not verified yet
     set_status(ws, j["id"], "verified")
     card = gate(ws, "[type:code] add a pelican renderer to the zork module")["card"]
