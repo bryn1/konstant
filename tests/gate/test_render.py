@@ -40,7 +40,7 @@ def test_code_block_lists_the_phases_in_order(scen):
     blk = render.block(_rec(scen, "code"), CAT)
     lines = [ln for ln in blk.splitlines() if ln.startswith("  ") and ". " in ln[:6]]
     agents = [ln.split(". ", 1)[1].split(" ")[0] for ln in lines]
-    assert agents == ["architect", "coder", "tester", "reviewer", "architect"]
+    assert agents == ["architect", "reviewer", "da", "coder", "tester", "reviewer", "architect"]
     for vf in ("TEST-verdict.md", "REVIEW-verdict.md", "ARCH-verdict.md"):
         assert blk.count(vf) == 1, vf
 

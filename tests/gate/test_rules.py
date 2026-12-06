@@ -368,16 +368,25 @@ def test_verified_red_board_unreachable_fails_closed(scen):
 
 # --- authorship --------------------------------------------------------------------------
 def _runner_manifests(s, forged=False):
+    # Numbered as record.build numbers the catalog's shipped code phases (1 architect, 2 reviewer
+    # PLAN, 3 da DAPLAN, 4 coder, 5 tester + 6 reviewer as the parallel pair on one shared
+    # snapshot, 7 architect): the scenario's good() scaffolds all five verdict phases, so the
+    # two plan-challenge ones need their own manifests or the rule legitimately refuses them
+    # as written outside any phase run (same fix shape as 6225369: fixture, not rule).
     s.manifest("01-1-architect-c1", 1, "architect")
-    s.manifest("02-2-coder-c1", 2, "coder",
+    s.manifest("02-2-reviewer-c1", 2, "reviewer", verdict="PLAN-verdict.md",
+               created=["PLAN-verdict.md"])
+    s.manifest("03-3-da-c1", 3, "da", verdict="DAPLAN-verdict.md",
+               created=["DAPLAN-verdict.md"])
+    s.manifest("04-4-coder-c1", 4, "coder",
                created=["test_greet.py"] + (["TEST-verdict.md"] if forged else []))
-    s.manifest("03-3-tester-c1", 3, "tester", verdict="TEST-verdict.md",
+    s.manifest("05-5-tester-c1", 5, "tester", verdict="TEST-verdict.md",
                created=[] if forged else ["TEST-verdict.md"], modified=["TEST-verdict.md"] if forged else [],
                group_verdicts=["TEST-verdict.md", "REVIEW-verdict.md"])
-    s.manifest("03-4-reviewer-c1", 4, "reviewer", verdict="REVIEW-verdict.md",
+    s.manifest("05-6-reviewer-c1", 6, "reviewer", verdict="REVIEW-verdict.md",
                created=["REVIEW-verdict.md"] + ([] if forged else ["TEST-verdict.md"]),
                group_verdicts=["TEST-verdict.md", "REVIEW-verdict.md"])
-    s.manifest("04-5-architect-c1", 5, "architect", verdict="ARCH-verdict.md",
+    s.manifest("06-7-architect-c1", 7, "architect", verdict="ARCH-verdict.md",
                created=["ARCH-verdict.md"])
 
 
@@ -391,7 +400,7 @@ def test_authorship_red(scen):
     s = scen(mode="runner").good()
     _runner_manifests(s, forged=True)
     lines = s.check()[1]
-    assert any(ln.startswith("AUTHORSHIP: TEST-verdict.md") and "2-coder" in ln for ln in lines)
+    assert any(ln.startswith("AUTHORSHIP: TEST-verdict.md") and "4-coder" in ln for ln in lines)
 
 
 def test_authorship_red_written_outside_any_phase(scen):

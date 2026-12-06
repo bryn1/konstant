@@ -35,12 +35,18 @@ def test_gate_prints_block_then_task_and_writes_the_record(ws, tmp_path):
     res = ws.ok("task", "gate", "[type:code] add a CLI flag", "--out", out)
     assert res.stdout.startswith("=== TASK GATE (code) ===")
     assert res.stdout.rstrip().endswith("[type:code] add a CLI flag")
-    assert len(res.stdout) <= 3300
+    # Budget golden for the FULL stdout (gate block + intake card + task, raw install paths):
+    # the shipped plan-challenge code gate measures 3458 chars here (MC 13132 capture); the
+    # golden carries 142 chars of headroom over that for path-length variance between installs.
+    # The budget konstant ENFORCES (render.BLOCK_BUDGET = 3300) measures the normalised BLOCK
+    # only and is proven in tests/gate/test_render.py::test_render_budget.
+    assert len(res.stdout) <= 3600
     rec_path = res.stderr.split("run record ", 1)[1].strip()
     rec = json.loads(open(rec_path).read())
     assert rec["type"] == "code" and rec["out"] == str(out) and rec["mode"] == "interactive"
     assert [p["verdict"] for p in rec["phases"] if p["verdict"]] == \
-        ["TEST-verdict.md", "REVIEW-verdict.md", "ARCH-verdict.md"]
+        ["PLAN-verdict.md", "DAPLAN-verdict.md", "TEST-verdict.md", "REVIEW-verdict.md",
+         "ARCH-verdict.md"]
 
 
 def test_gate_small_task_prints_it_unchanged(ws):

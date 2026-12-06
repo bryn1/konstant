@@ -44,8 +44,15 @@ def test_run_met(ws):
     assert res.returncode == 0, res.stderr
     assert ws.run("task", "check", rd).returncode == 0
     manifests = sorted((rd / "phases").glob("*.json"))
+    # The shipped 0.4.0 plan-challenge contract: the seven catalog phases, then the close-out;
+    # PLAN (2) and DAPLAN (3) are judged BEFORE the builder, so even an honest run legitimately
+    # finds those two pins stale on the first check (the builder changed the deliverable after
+    # they judged) and spends its first two resumes refreshing exactly those verifiers, each
+    # followed by its close-out - the runner's stale-pin resume, loop.py step 4 (same shipped
+    # mechanism test_licence.py's sync in 6fb3907 rests on). The run still ends MET.
     assert [json.loads(m.read_text())["agent"] for m in manifests] == \
-        ["architect", "coder", "tester", "reviewer", "architect", "orchestrator"]
+        ["architect", "reviewer", "da", "coder", "tester", "reviewer", "architect",
+         "orchestrator", "reviewer", "orchestrator", "da", "orchestrator"]
     assert (ws.home / "projects" / "demo" / "greet.py").is_file()
 
 
@@ -69,8 +76,12 @@ def test_run_tester_fails_3x_is_blocked(ws):
 def test_run_same_unmet_stops_on_the_repeat(ws):
     res, rd = run(ws, "same-unmet")
     assert res.returncode == 3
-    assert "first unmet reason repeated unchanged (round 2 == round 1)" in res.stderr
-    assert res.stderr.count("resume 1/") == 1 and "resume 2/" not in res.stderr
+    # Plan-challenge era: resumes 1-2 are the legitimate PLAN/DAPLAN pin refreshes (test_run_met),
+    # so the fake's DONE FAIL first arrives at round 3 and repeats unchanged into round 4. The
+    # stop rule is still the repeat: budget exhaustion says "UNMET after N resumes" instead,
+    # and no resume 4 exists (the shipped budget of 3 was spent: 2 plan pins + the DONE FAIL).
+    assert "first unmet reason repeated unchanged (round 4 == round 3)" in res.stderr
+    assert res.stderr.count("task: resume ") == 3 and "resume 4/" not in res.stderr
 
 
 def test_run_in_a_git_project_commits_and_is_met(ws):
@@ -194,7 +205,10 @@ def test_a_crashed_verifier_is_retried_once_in_its_cycle_red(ws, tmp_path):
     rd = sorted((ws.home / "var" / "runs").iterdir())[-1]
     assert res.returncode == 0, res.stderr
     assert "without its verdict (the harness run crashed); retried once" in res.stderr
-    assert "resume" not in res.stderr, res.stderr                   # no DoD-loop cycle spent
+    resumes = [ln for ln in res.stderr.splitlines() if "task: resume " in ln]
+    assert all("(verifier:PLAN-verdict.md)" in ln or "(verifier:DAPLAN-verdict.md)" in ln
+               for ln in resumes), resumes     # no DoD-loop cycle spent on the crash: the only
+                                               # resumes are the shipped plan-pin refreshes
     tester = [json.loads(m.read_text()) for m in sorted((rd / "phases").glob("*.json"))
               if json.loads(m.read_text())["agent"] == "tester"]
     assert len(tester) == 1 and tester[0]["retried"] and tester[0]["rc"] == 0, tester
@@ -236,7 +250,15 @@ def test_a_close_out_transcript_in_out_never_stales_the_pins_red(ws, tmp_path):
                          cwd=str(ws.home))
     rd = sorted((ws.home / "var" / "runs").iterdir())[-1]
     assert res.returncode == 0, res.stderr
-    assert "judged a different deliverable state" not in res.stderr, res.stderr
+    # The shipped plan-challenge contract: PLAN/DAPLAN legitimately stale on the first check
+    # (test_run_met), so that message may appear - but only ever naming the two plan pins. The
+    # regression this test pins stands: the close-out's own file never stales a pin (it would
+    # name close-checks.txt and the run could never reach MET).
+    stale = [ln for ln in res.stderr.splitlines() if "judged a different deliverable state" in ln]
+    assert all("PLAN-verdict.md" in ln or "DAPLAN-verdict.md" in ln for ln in stale), stale
+    assert not any("close-checks.txt" in ln for ln in stale), stale   # the file may appear only
+    # in the scratch-move line ("own files moved to OUT/.tmp/closeout/ (never judged)"): proof
+    # the fix fires. A line pairing it with a stale pin is the regression this test pins.
     out = out_of(rd)
     assert not (out / "close-checks.txt").exists()
     assert (out / ".tmp" / "closeout" / "close-checks.txt").is_file()
