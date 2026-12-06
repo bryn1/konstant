@@ -1,4 +1,4 @@
-"""Size tiers (docs/CONCEPTS.md "Triage"): deterministic, no model, on top of the type classifier.
+"""Size tiers (docs/CONCEPTS.md "Intake"): deterministic, no model, on top of the type classifier.
 
   inline   small: the orchestrator answers in its own session (the classifier's `small`)
   agent    medium: one typed run with its workflow

@@ -1,4 +1,4 @@
-"""Triage (docs/CONCEPTS.md "Triage"): what the orchestrator decides about a task before any model
+"""Intake (docs/CONCEPTS.md "Intake"): what the orchestrator decides about a task before any model
 plans it, all by code.
 
 - `tiers.py`: the size tier on top of the type classifier: inline, agent, fanout, max, factory,

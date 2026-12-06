@@ -1,4 +1,4 @@
-"""The intake card (docs/CONCEPTS.md "Triage"): the first step of every non-inline task, computed by
+"""The intake card (docs/CONCEPTS.md "Intake"): the first step of every non-inline task, computed by
 code before any model plans it, injected into every phase prompt (and the gate block), kept in
 the run record and recorded on the job (`POST /api/jobs/{ref}/intake-card`).
 

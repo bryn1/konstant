@@ -4,6 +4,15 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+### Changed
+- **The mechanism formerly named "triage" answers to "intake"** (MC 13154): size tiers, the
+  intake card, the closed researcher and the licence table live in `konstant/intake/`, the
+  docs sections are renamed, and the config section `[triage]` is `[intake]` (keys unchanged:
+  `fanout_min`, `prior_limit`, `research`). For config files: a `konstant.toml` still carrying
+  `[triage]` REFUSES with an error naming `[intake]` — no alias is accepted; move your keys.
+  On real boards "triage" means claiming workspaces before bulk grooming; that word names
+  nothing here.
+
 ## [0.6.1] - 2026-12-06
 
 Two things the 0.6.0 known limits left on the table: every recall now says what it could not

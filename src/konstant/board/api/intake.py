@@ -1,4 +1,4 @@
-"""The intake card on a job (wave L5-T; docs/CONCEPTS.md "Triage", konstant/intake/card.py).
+"""The intake card on a job (wave L5-T; docs/CONCEPTS.md "Intake", konstant/intake/card.py).
 
   POST /api/jobs/{ref}/intake-card  {card, run}   record the card a run computed (owner,
                                                    orchestrator: the gate and the runner; never a

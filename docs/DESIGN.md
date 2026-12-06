@@ -16,7 +16,7 @@ chat) turned into board jobs by a planner phase, a DoD review by another identit
 filing and approval, and holdouts written by a scenario-writer phase. Wave L5-M added built-in
 memory (§7.4): an Obsidian-compatible Markdown vault with its own git history, a rebuildable
 recall index, one MCP server for every harness, held to the integrity core. Wave L5-T added
-triage (§6.2.1): size tiers on top of the type, an intake card computed by code before any model
+intake (§6.2.1): size tiers on top of the type, an intake card computed by code before any model
 plans a task (new or continuation, prior work, reuse), a closed web-research phase for tasks with
 nothing similar, and a licence gate for copied code. Wave L5-4 added auto-ship (§7.5): the exact
 commit the verifier passed shipped to a GitHub pull request, a local branch, an apply dir or the
@@ -400,16 +400,16 @@ opener; a read-only opener like "show"/"list") → `small`; else no deliverable 
 must still be gated). F-16: the earlier order (every small shape first) let "ok, implement X"
 and "Can you implement X in a.py?" run ungated.
 
-### 6.2.1 Triage: size tiers, the intake card, research, the licence gate (wave L5-T)
+### 6.2.1 Intake: size tiers, the intake card, research, the licence gate (wave L5-T)
 
-`konstant/triage/`, deterministic, no model (docs/CONCEPTS.md "Triage" has the user-facing rules).
+`konstant/intake/`, deterministic, no model (docs/CONCEPTS.md "Intake" has the user-facing rules).
 
 - **Tiers** (`tiers.py` `decide`, after the classifier and `--type`): `[tier:x]` tag (owner
   override; on a small task a tier other than inline gates it with the keyword type or `code`;
   `factory` on a bound job is `agent`) -> small = `inline` -> `factory` (a long-running phrase AND
   a mechanical acceptance AND a `build` type not in `[ship] decision_types`; a long-running task
   that fails the other two gets a size tier and a `factory-unsuitable:` note) -> `max` (a
-  whole-scope phrase, or more parts than the cap) -> `fanout` (>= `[triage] fanout_min` parts:
+  whole-scope phrase, or more parts than the cap) -> `fanout` (>= `[intake] fanout_min` parts:
   list items, distinct file paths, an explicit count, counted before the DoD section) -> `agent`.
   The cap = `[harness] max_concurrency // [harness] max_parallel` (at least 1; unset slots = one run
   at a time); `task classify` prints the tier, its reason, the agents and the cap with its source.
@@ -424,7 +424,7 @@ and "Can you implement X in a.py?" run ungated.
   goals; prior work (`/api/memory/recall` with the viewer token: shared pool and owner notes,
   verified-job lessons first, as the board orders them); reuse candidates (named files that exist,
   project files by name, matching catalog skills); `research_required` = new AND nothing related
-  AND no memory hit AND `[triage] research = "required"`. An unreachable board: no lookup, no
+  AND no memory hit AND `[intake] research = "required"`. An unreachable board: no lookup, no
   requirement, a warning (the card says `board: unreachable`). Stored in the run record (`card`,
   a run fact the check trusts like `task` and `type`), rendered after the gate block (outside the
   3,300-character budget, which measures rule text), put into every phase prompt but the
@@ -1071,7 +1071,7 @@ dark factory: code only, no model decides. `factory start` runs the same loop in
   with a follow-up whose work shipped: `POST /api/factory/goals/{ref}/done`, GOAL_DONE). A job with
   an open escalation is left alone until the owner acts.
 - **Order**: steps are child processes of `bin/konstant` verbs (logs in `var/factory/steps/`);
-  at most `cap` model steps (intake, author, attempt) at once, `cap` = `triage/tiers.py cap_of`
+  at most `cap` model steps (intake, author, attempt) at once, `cap` = `intake/tiers.py cap_of`
   (`[harness] max_concurrency` // `max_parallel`); one ship at a time; jobs of one project
   serially (a job starts only when no other job of its project holds a clone that is neither
   shipped nor escalated, and its `after` job's work stands on the target: shipped, or rolled back
@@ -1746,7 +1746,7 @@ max_concurrency = 0            # the endpoint's real slots; fan-out cap = this /
                                # typed runs (>= 1); 0 = unknown: one run at a time (§6.2.1)
 env = {}
 
-[triage]                       # §6.2.1, docs/CONCEPTS.md "Triage"
+[intake]                       # §6.2.1, docs/CONCEPTS.md "Intake"
 fanout_min = 3                 # independent parts that make a task `fanout` (2-100)
 prior_limit = 5                # memory hits on the intake card (0-20)
 research = "required"          # required | off: a new task with nothing similar starts with the

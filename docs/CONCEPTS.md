@@ -56,7 +56,7 @@ review the orchestrator's jobs).
 For the dark factory (level 5) `board init` also mints five **identities**: tokens with their own
 label - `planner`, `dod-reviewer`, `scenario` and `researcher` (role worker) and `factory` (role
 orchestrator; `researcher` is the label konstant stores the closed web researcher's summary under,
-"Triage").
+"Intake").
 `--as LABEL` acts as one; `board tokens --rotate ROLE --label LABEL` replaces one. The board
 compares labels: a job's requester never approves its own DoD, and the identity that reviewed a
 job's DoD or sealed its holdouts never claims or closes it, the planner of a goal job never
@@ -124,20 +124,24 @@ kills every process a phase left running before the next phase starts (Linux). A
 that says FAIL sends the work back to the producer, up to 3 cycles. `[harness] max_parallel = 1`
 runs every phase alone, for strict per-phase attribution. One run per project at a time.
 
-## Triage
+## Intake
 
-Before anything plans a task, konstant triages it, by code, in the order the owner's orchestrator
+Before anything plans a task, konstant runs its intake, by code, in the order the owner's orchestrator
 asks: what type of task is this, how big is it, is it new or a continuation, what has been done
 before, what can be reused, and does it need research first.
 
+(The level-5 flow that takes a *goal* in is "Goals and intake" below: `konstant intake` runs this
+same intake for the goal's planning run. One mechanism, one name; on real boards "triage" means
+claiming workspaces before grooming - that word names nothing here.)
+
 **Five size tiers** sit on top of the type (`konstant task classify` prints both, each with its
-reason; `konstant/triage/tiers.py`):
+reason; `konstant/intake/tiers.py`):
 
 | tier | means | chosen when |
 |---|---|---|
 | `inline` | the orchestrator answers in its own session, no gate | the classifier says `small` |
 | `agent` | one typed run with its workflow | one deliverable |
-| `fanout` | several typed runs in parallel, one per independent part | at least `[triage] fanout_min` (3) parts: list items, distinct file paths, or a count such as "12 modules", counted before the DoD section |
+| `fanout` | several typed runs in parallel, one per independent part | at least `[intake] fanout_min` (3) parts: list items, distinct file paths, or a count such as "12 modules", counted before the DoD section |
 | `max` | as many parallel typed runs as the endpoint allows | a whole-scope phrase ("the entire codebase", "every module", "all services") or more parts than the cap |
 | `factory` | a long-running goal: goal -> intake -> jobs -> holdouts -> ship, until the goal's acceptance is met or each job used its `max_attempts` | a long-running phrase ("for a week", "until all tests pass", "keep running") AND a mechanical acceptance (PROBE or VERIFY_CMD rows, a DoD section, "until the tests pass") AND a type the factory can ship |
 
@@ -162,7 +166,7 @@ gate block tells an orchestrating session the same.
 parts the intake card names and runs at most the cap at once, one `konstant task gate` per part
 (skill `fan-out`). `konstant task run` works a fanout task as one typed run and says so.
 
-**The intake card** (`konstant/triage/card.py`) is the first step of every non-inline task, done
+**The intake card** (`konstant/intake/card.py`) is the first step of every non-inline task, done
 by code before any model plans it. It holds:
 
 - the type and tier, each with its reason;
@@ -192,7 +196,7 @@ the integrity core). Pages it fetches are untrusted data. It writes a summary of
 without an http(s) URL or a licence, and any line shaped like an instruction to an agent (an
 injected page), renders the rest itself and stores it in the shared memory pool as `researcher`.
 Producers get that rendering, framed as data, never the raw pages. Without a working jail it does
-not run (recorded as `unavailable`, a warning): it never runs open. `[triage] research = "off"`
+not run (recorded as `unavailable`, a warning): it never runs open. `[intake] research = "off"`
 drops the requirement (`doctor` WARNs).
 
 **Copied code needs a recorded compatible licence.** A run that copies code from elsewhere records
@@ -231,8 +235,8 @@ and 5 for a failure of the check itself. The rules:
 - **last mile / hygiene / cleanup**: no stray untracked files, no TODO/FIXME markers added, no
   oversized source file without a reason line, and a `CLEANUP:` line.
 - **research**: when the intake card required research, konstant's closed researcher ran for
-  this run ("Triage").
-- **licence**: copied code carries a `COPIED` row with a compatible licence ("Triage").
+  this run ("Intake").
+- **licence**: copied code carries a `COPIED` row with a compatible licence ("Intake").
 - **verified**: the run's job, once closed, has a `konstant verify` verdict.
 
 A DONE.md row `DECLINED | <claim> | job <id>` excuses a finding only when the claim quotes it and

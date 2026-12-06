@@ -1,4 +1,4 @@
-"""The closed web researcher (docs/CONCEPTS.md "Triage"): the research step of a task whose intake
+"""The closed web researcher (docs/CONCEPTS.md "Intake"): the research step of a task whose intake
 card found nothing similar (card.py `research_required`).
 
 One phase of the `researcher` agent, acting as identity `researcher`, through the workspace's own

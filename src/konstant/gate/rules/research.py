@@ -1,4 +1,4 @@
-"""Rule `research` (docs/CONCEPTS.md "Triage"). UNEXCUSABLE.
+"""Rule `research` (docs/CONCEPTS.md "Intake"). UNEXCUSABLE.
 
 When the run's intake card (record.json `card`, computed by konstant before any planning) says
 `research_required` (a new task, nothing similar on the board or in memory), the plan must have

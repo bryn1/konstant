@@ -1,4 +1,4 @@
-"""Licences of copied code (docs/CONCEPTS.md "Triage"; the DoD rule gate/rules/licence.py).
+"""Licences of copied code (docs/CONCEPTS.md "Intake"; the DoD rule gate/rules/licence.py).
 
 Code a run copies from elsewhere (a page the researcher found, another repository) needs a
 recorded licence that is compatible with the project's own, or the DoD check refuses it. konstant

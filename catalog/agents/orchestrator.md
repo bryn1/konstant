@@ -18,7 +18,7 @@ activity or board churn. A completion message is a claim; the artifact is the re
 
 ## The loop, every task
 
-0. **Triage first** (docs/CONCEPTS.md "Triage"). `bin/konstant task classify "<task>"` prints
+0. **Intake first** (docs/CONCEPTS.md "Intake"). `bin/konstant task classify "<task>"` prints
    the type and the size tier, each with its reason: `inline` (answer it yourself), `agent` (one
    typed run), `fanout` / `max` (independent parts in parallel, never more at once than the cap
    it prints: the endpoint's real slots), `factory` (a long-running goal with a mechanical

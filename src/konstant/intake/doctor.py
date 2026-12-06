@@ -1,4 +1,4 @@
-"""`konstant doctor` rows for intake (docs/CONCEPTS.md "Triage"): the fan-out cap and where it
+"""`konstant doctor` rows for intake (docs/CONCEPTS.md "Intake"): the fan-out cap and where it
 comes from, and whether the closed researcher can run here."""
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Rule `licence` (docs/CONCEPTS.md "Triage"; the table: konstant/intake/licence.py). UNEXCUSABLE.
+"""Rule `licence` (docs/CONCEPTS.md "Intake"; the table: konstant/intake/licence.py). UNEXCUSABLE.
 
 Copied code needs a recorded compatible licence. The run declares each copy as a row in DONE.md or
 OUT/LICENSES.md:
