@@ -151,7 +151,7 @@ def build(root: Path, version: str, denylist: Path | None, dist: Path | None = N
             "ASSETS: " + ", ".join(ASSETS) + " (scanned with the tarball)"]
     if res.clean:
         head.append(f"GET_SH_SHA256: {sha256(dist / 'get.sh')}")
-    text = scan.report(res, head)
+    text = scan.report(res, head + scan.authors_section(root))
     report_path.write_text(text, encoding="utf-8")
     if not res.clean:
         for f in (tarball, *outputs):

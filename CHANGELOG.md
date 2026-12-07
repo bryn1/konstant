@@ -4,6 +4,15 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+### Added
+- **The AUTHORS census (MC 13178)**: `dist/SCAN-REPORT.txt` now censuses the distinct commit
+  author emails reachable from HEAD (`git log --format=%ae`), each with its count, and a `WARN:`
+  row names an author on a consumer free-mailbox domain (gmail/outlook/hotmail/yahoo/protonmail/
+  icloud — exact domain, case-insensitive) as personal-address metadata with the consumer's
+  choices (a noreply author or a history rewrite). Packaged content is scanned, commit metadata
+  is censused, not scanned: a WARN never changes `RESULT:` or the build exit, and a non-repo or
+  commit-less tree says so instead of crashing.
+
 ## [0.7.1] - 2026-12-06
 
 One agent, one identity per repo — enforced at the ship surfaces, not just in doctrine. Every ship

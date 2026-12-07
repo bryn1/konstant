@@ -12,10 +12,12 @@ import pytest
 
 from konstant import __version__
 from konstant.release import build as b
+from konstant.release import scan
 
 REPO = Path(__file__).resolve().parents[2]
 DENY = REPO / "release" / "denylist.local.txt"
 IP = ".".join(["10", "9", "8", "7"])
+GMAIL = "someone" + "@" + "gmail.com"       # built at run time: this file is scanned too
 
 
 def git(root, *args):
@@ -132,3 +134,47 @@ def test_a_release_without_get_sh_is_refused(mini, tmp_path):
     with pytest.raises(b.BuildError, match="no get.sh"):
         b.build(mini, __version__, None, dist=tmp_path / "dist")
     assert not list((tmp_path / "dist").glob("*.tar.gz"))
+
+
+def commit_as(root, email, msg):
+    """One more commit, authored by EMAIL (the census reads the author email)."""
+    subprocess.run(["git", "-C", str(root), "-c", f"user.email={email}", "-c", "user.name=t",
+                    "commit", "-q", "--allow-empty", "-m", msg], check=True, capture_output=True)
+
+
+def test_build_censuses_authors_and_warns_on_a_free_mailbox(mini, tmp_path):
+    """The AUTHORS section is a census, not a scan: a consumer free-mailbox author gets a
+    WARN row naming the personal-address metadata, and the build still ends RESULT: CLEAN."""
+    commit_as(mini, GMAIL, "authored")
+    ok, text = b.build(mini, __version__, None, dist=tmp_path / "dist")
+    assert ok, text
+    assert text.rstrip().endswith("RESULT: CLEAN")
+    assert "AUTHORS: 2 distinct" in text and f"AUTHOR: {GMAIL} (1)" in text
+    warn = [ln for ln in text.splitlines() if ln.startswith("WARN: ")]
+    assert len(warn) == 1 and GMAIL in warn[0]
+    assert "noreply" in warn[0] and "history" in warn[0]      # names the consumer's choices
+
+
+def test_build_a_noreply_census_wears_no_warn(mini, tmp_path):
+    commit_as(mini, "noreply" + "@" + "vendor.io", "authored")
+    ok, text = b.build(mini, __version__, None, dist=tmp_path / "dist")
+    assert ok, text
+    assert "AUTHOR: noreply@vendor.io (1)" in text and "WARN" not in text
+
+
+def test_build_an_unknown_domain_is_no_warn(mini, tmp_path):
+    commit_as(mini, "keeper" + "@" + "firmware.example", "authored")
+    ok, text = b.build(mini, __version__, None, dist=tmp_path / "dist")
+    assert ok, text
+    assert f"AUTHOR: keeper@firmware.example (1)" in text and "WARN" not in text
+
+
+def test_authors_section_says_so_without_history(tmp_path):
+    """Not-a-repo and a repo without commits name themselves; neither crashes the build."""
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    assert scan.authors_section(plain)[0].startswith("AUTHORS: UNAVAILABLE")
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    git(empty, "init", "-q")
+    assert scan.authors_section(empty) == ["AUTHORS: NONE (no commits reachable from HEAD)"]

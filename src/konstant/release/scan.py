@@ -12,11 +12,17 @@ Two sources of patterns:
 `scan --tree DIR`: in a git work tree the files are the tracked + untracked-not-ignored ones minus
 `export-ignore` paths (= what `git archive` would ship); elsewhere every file under DIR. Files
 with a NUL byte in their first 8 KiB are binary and skipped (counted in the report).
+
+The release report also carries an AUTHORS census (`authors_section`, MC 13178): the distinct
+commit author emails reachable from HEAD, each with its count, and a WARN row for a consumer
+free-mailbox domain. It is a census, not a scan: commit metadata is named, never matched, and a
+WARN never changes the scan result or the build exit.
 """
 from __future__ import annotations
 
 import re
 import subprocess
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,6 +32,11 @@ except ModuleNotFoundError:  # pragma: no cover - Python 3.10
     import tomli as _toml
 
 SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules"}
+
+# consumer free-mailbox domains (MC 13178): authorship on one of these carries personal-address
+# metadata. The match is the exact domain, case-insensitive; a subdomain is not the domain.
+FREE_MAILBOXES = frozenset({"gmail.com", "outlook.com", "hotmail.com", "yahoo.com",
+                            "protonmail.com", "icloud.com"})
 
 
 class ScanError(Exception):
@@ -178,6 +189,28 @@ def scan_files(root: Path, files: list, patterns: list, denylist: list | None) -
     findings.sort(key=lambda f: (f.path, f.line, f.pattern))
     return Result(files=len(files), binary=binary, patterns=len(patterns),
                   denylist_terms=None if denylist is None else len(denylist), findings=findings)
+
+
+def authors_section(root: Path) -> list:
+    """AUTHORS lines for the report (MC 13178): the distinct author emails reachable from HEAD
+    with their counts, each free-mailbox one followed by a WARN row. Metadata is censused, not
+    scanned — a WARN is never a Finding. Guards: not a repo, or a repo without commits, say so."""
+    rev = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-dir"],
+                         capture_output=True)
+    if rev.returncode != 0:
+        return ["AUTHORS: UNAVAILABLE (not a git repository)"]
+    log = subprocess.run(["git", "-C", str(root), "log", "--format=%ae"],
+                         capture_output=True, text=True)
+    counts = Counter(log.stdout.split()) if log.returncode == 0 else Counter()
+    if not counts:
+        return ["AUTHORS: NONE (no commits reachable from HEAD)"]
+    lines = [f"AUTHORS: {len(counts)} distinct"]
+    for email, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0].lower())):
+        lines.append(f"AUTHOR: {email} ({n})")
+        if email.rpartition("@")[2].lower() in FREE_MAILBOXES:
+            lines.append(f"WARN: {email} - author metadata on a consumer free-mailbox domain "
+                         "(personal-address metadata; ship a noreply author or rewrite history)")
+    return lines
 
 
 def report(res: Result, header: list | None = None) -> str:

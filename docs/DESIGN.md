@@ -1638,7 +1638,11 @@ no required dependency (SQLite FTS5 and urllib are in the standard library); the
 4. `sha256sum` → `dist/konstant-0.1.0.tar.gz.sha256`, naming the bare file (`<hex>  konstant-0.1.0.tar.gz`)
    so `sha256sum -c` works next to a downloaded tarball (run it inside `dist/`);
    `dist/SCAN-REPORT.txt` records version, source tree id, sha256, scanned and binary file counts,
-   pattern count, denylist term count and `RESULT: CLEAN`.
+   pattern count, denylist term count and `RESULT: CLEAN`. It also carries an `AUTHORS` census —
+   the distinct commit author emails reachable from HEAD (`git log --format=%ae`), each with its
+   count, plus a `WARN:` row for a consumer free-mailbox author domain (personal-address metadata;
+   a `WARN:` never changes `RESULT:` or the build exit, and a non-repo or commit-less tree says so
+   instead of crashing): packaged content is scanned, commit metadata is censused, not scanned.
    `python -m konstant.release clidoc --write` regenerates `docs/CLI.md` from the parser (a test
    keeps them equal).
 5. The one-line install assets (§10.1): `dist/get.sh` (the tarball's own `get.sh`, 0755),
