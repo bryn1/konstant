@@ -4,6 +4,13 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-07
+
+The scan inspects packaged content. A history-wide manual sweep found a plane it never named:
+personal-address author metadata carried in git metadata — this repo's own history among them.
+This release ships the mechanism that names the plane: the release build now censuses commit
+author metadata into the scan report, honestly as a census — it warns, it gates nothing.
+
 ### Added
 - **The AUTHORS census (MC 13178)**: `dist/SCAN-REPORT.txt` now censuses the distinct commit
   author emails reachable from HEAD (`git log --format=%ae`), each with its count, and a `WARN:`
@@ -12,6 +19,17 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
   choices (a noreply author or a history rewrite). Packaged content is scanned, commit metadata
   is censused, not scanned: a WARN never changes `RESULT:` or the build exit, and a non-repo or
   commit-less tree says so instead of crashing.
+
+### Known limits
+- Metadata is censused, not scanned: the census names and counts commit author emails; it
+  inspects no content. Content remains the scanned plane — patterns, denylist and the scan's
+  exit semantics are unchanged.
+- The flat `hits` alias removal in recall and the supersede-drop are still deferred — the
+  envelope states "no supersede information" honestly until the drop lands (both unchanged
+  from 0.7.1).
+- The default harness remains `claude`; `dsh` is documented and selectable, and which name is
+  the default is still an open product decision (unchanged).
+- Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
 
 ## [0.7.1] - 2026-12-06
 
