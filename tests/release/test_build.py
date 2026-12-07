@@ -3,6 +3,7 @@ maintainer-only paths, a finding deletes it, preconditions refuse."""
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
@@ -20,9 +21,22 @@ IP = ".".join(["10", "9", "8", "7"])
 GMAIL = "someone" + "@" + "gmail.com"       # built at run time: this file is scanned too
 
 
+def _git_env(email: str) -> dict:
+    """Hermetic identity: GIT_AUTHOR_*/GIT_COMMITTER_* in the ambient environment OUTRANK
+    `-c user.*` config, and CI runners set them (a fixture that leans on -c alone sees
+    every commit re-authored by the runner - the clean-checkout trap). Strip, then pin."""
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(("GIT_AUTHOR_", "GIT_COMMITTER_"))}
+    for when in ("AUTHOR", "COMMITTER"):
+        env[f"GIT_{when}_NAME"] = "t"
+        env[f"GIT_{when}_EMAIL"] = email
+        env[f"GIT_{when}_DATE"] = "2020-01-01T00:00:00 +0000"   # deterministic census rows
+    return env
+
+
 def git(root, *args):
-    subprocess.run(["git", "-C", str(root), "-c", "user.email=t@example.com", "-c", "user.name=t",
-                    *args], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True,
+                   env=_git_env("t@example.com"))
 
 
 @pytest.fixture()
@@ -138,8 +152,8 @@ def test_a_release_without_get_sh_is_refused(mini, tmp_path):
 
 def commit_as(root, email, msg):
     """One more commit, authored by EMAIL (the census reads the author email)."""
-    subprocess.run(["git", "-C", str(root), "-c", f"user.email={email}", "-c", "user.name=t",
-                    "commit", "-q", "--allow-empty", "-m", msg], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(root), "commit", "-q", "--allow-empty", "-m", msg],
+                   check=True, capture_output=True, env=_git_env(email))
 
 
 def test_build_censuses_authors_and_warns_on_a_free_mailbox(mini, tmp_path):
