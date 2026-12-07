@@ -7,7 +7,8 @@ mtime, size) and content hash, so notes the owner edits with his own tools are s
 recall; `rebuild` deletes the file and indexes the whole vault again. Each row records whether
 the note is ATTRIBUTED: its content hash equals konstant's latest write of that path (the board's
 `memory_writes`); a hand-edited or hand-made note is not (guard.py decides whether those are
-served).
+served). Each row also carries the note's `supersedes:` paths (frontmatter): the index is where
+recall reads the drop from (MC 13184).
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from konstant.memory import guard
 from konstant.memory import note as note_mod
 from konstant.memory.vault import Vault, VaultError
 
-SCHEMA = 1
+SCHEMA = 2
 RRF_K = 60
 _FTS_OPT, _FTS_TOKENIZER = "tokenize", "unicode61 remove_diacritics 2"
 _WORD = re.compile(r"\w{2,}", re.U)
@@ -30,7 +31,8 @@ _DDL = f"""
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS notes (
   path TEXT PRIMARY KEY, pool TEXT NOT NULL, title TEXT NOT NULL, tags TEXT NOT NULL,
-  links TEXT NOT NULL, actor TEXT NOT NULL, kind TEXT NOT NULL, updated TEXT NOT NULL,
+  links TEXT NOT NULL, supersedes TEXT NOT NULL, actor TEXT NOT NULL, kind TEXT NOT NULL,
+  updated TEXT NOT NULL,
   sha256 TEXT NOT NULL, mtime_ns INTEGER NOT NULL, size INTEGER NOT NULL,
   attributed INTEGER NOT NULL, body TEXT NOT NULL, vec BLOB, vec_model TEXT);
 CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(
@@ -52,7 +54,13 @@ class Index:
         conn = sqlite3.connect(str(self.path), timeout=30, isolation_level=None)
         conn.row_factory = sqlite3.Row
         conn.executescript(_DDL)
-        conn.execute("INSERT OR IGNORE INTO meta VALUES ('schema', ?)", (str(SCHEMA),))
+        row = conn.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+        if row is None:
+            conn.execute("INSERT INTO meta VALUES ('schema', ?)", (str(SCHEMA),))
+        elif row["value"] != str(SCHEMA):     # a cache on an old schema reindexes itself
+            conn.executescript("DROP TABLE IF EXISTS notes; DROP TABLE IF EXISTS fts;")
+            conn.executescript(_DDL)
+            conn.execute("UPDATE meta SET value=? WHERE key='schema'", (str(SCHEMA),))
         return conn
 
     def rebuild(self, attributed: dict, embedder=None) -> dict:
@@ -109,15 +117,18 @@ class Index:
     def _upsert(self, conn, n, st, attributed: bool) -> None:
         conn.execute("DELETE FROM fts WHERE path=?", (n.path,))
         conn.execute(
-            "INSERT INTO notes (path, pool, title, tags, links, actor, kind, updated, sha256,"
-            " mtime_ns, size, attributed, body, vec, vec_model) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,"
+            "INSERT INTO notes (path, pool, title, tags, links, supersedes, actor, kind,"
+            " updated, sha256, mtime_ns, size, attributed, body, vec, vec_model) VALUES ("
+            "?,?,?,?,?,?,?,?,?,?,?,?,?,?,"
             "NULL,NULL) ON CONFLICT(path) DO UPDATE SET pool=excluded.pool, "
-            "title=excluded.title, tags=excluded.tags, links=excluded.links, actor=excluded.actor,"
+            "title=excluded.title, tags=excluded.tags, links=excluded.links, "
+            "supersedes=excluded.supersedes, actor=excluded.actor,"
             " kind=excluded.kind, updated=excluded.updated, sha256=excluded.sha256, "
             "mtime_ns=excluded.mtime_ns, size=excluded.size, attributed=excluded.attributed, "
             "body=excluded.body, vec=CASE WHEN notes.sha256 = excluded.sha256 THEN notes.vec "
             "END, vec_model=CASE WHEN notes.sha256 = excluded.sha256 THEN notes.vec_model END",
             (n.path, guard.pool_of(n.path), n.title, json.dumps(n.tags), json.dumps(n.links),
+             json.dumps(n.supersedes),
              n.actor,
              n.kind, n.updated, n.sha256, st.st_mtime_ns, st.st_size, int(attributed), n.body))
         conn.execute("INSERT INTO fts (path, title, tags, body) VALUES (?,?,?,?)",
@@ -230,6 +241,21 @@ class Index:
                 "SELECT pool, count(*) AS c FROM notes GROUP BY pool")}
         finally:
             conn.close()
+
+    def supersede_state(self) -> tuple:
+        """(targets, has_links): the paths indexed notes declare superseded, and whether the
+        index holds any supersede link at all — the envelope's computed supersede state
+        (MC 13184). Every pool counts: a note is superseded by any later note, not only by
+        ones the reader may read."""
+        conn = self.connect()
+        try:
+            rows = conn.execute("SELECT supersedes FROM notes WHERE supersedes != '[]'").fetchall()
+        finally:
+            conn.close()
+        targets: set = set()
+        for r in rows:
+            targets.update(json.loads(r["supersedes"] or "[]"))
+        return targets, bool(rows)
 
 
 def hit(r, score: float | None = None) -> dict:

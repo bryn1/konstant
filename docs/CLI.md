@@ -1260,22 +1260,24 @@ options:
 ## `konstant memory store`
 
 ```
-usage: konstant memory store [-h] [--as ROLE] [--json] [--config PATH] [--title TITLE] [--tag TAG]
-                             [--link LINK]
+usage: konstant memory store [-h] [--as ROLE] [--json] [--config PATH] [--title TITLE]
+                             [--supersedes PATH] [--tag TAG] [--link LINK]
                              text
 
 positional arguments:
-  text           the fact, or - for stdin
+  text               the fact, or - for stdin
 
 options:
-  -h, --help     show this help message and exit
-  --as ROLE      act with this role's token, or a factory identity's (planner, dod-reviewer,
-                 scenario, factory) (default [client] default_role)
-  --json         print JSON
-  --config PATH  konstant.toml to use
+  -h, --help         show this help message and exit
+  --as ROLE          act with this role's token, or a factory identity's (planner, dod-reviewer,
+                     scenario, factory) (default [client] default_role)
+  --json             print JSON
+  --config PATH      konstant.toml to use
   --title TITLE
-  --tag TAG      a tag (repeatable)
-  --link LINK    a [[wikilink]] target (repeatable)
+  --supersedes PATH  path of a note this fact retires; recall drops it (repeatable; an unknown path
+                     refuses the store)
+  --tag TAG          a tag (repeatable)
+  --link LINK        a [[wikilink]] target (repeatable)
 ```
 
 ## `konstant memory note`

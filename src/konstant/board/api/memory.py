@@ -7,8 +7,8 @@ decides the pool a write lands in and the pools a read may see (memory/guard.py)
   GET  /api/memory/writes?limit=                 the attributed write log (memory_writes)
   GET  /api/memory/export                        every note the caller reads, whole (the
                                                  scenario writer's read-only view)
-  POST /api/memory/store   {text, title?, tags?, links?, run?}         a fact
-  POST /api/memory/note    {title, text, tags?, links?, run?}          a named note
+  POST /api/memory/store   {text, title?, tags?, links?, supersedes?, run?}   a fact
+  POST /api/memory/note    {title, text, tags?, links?, supersedes?, run?}    a named note
   POST /api/memory/reindex                       rebuild the index from the vault (owner,
                                                  orchestrator)
 Any valid token reads (viewer included: it never sees the sealed pool); the viewer
@@ -30,6 +30,7 @@ class StoreIn(BaseModel):
     title: str = ""
     tags: list[str] = Field(default_factory=list)
     links: list[str] = Field(default_factory=list)
+    supersedes: list[str] = Field(default_factory=list)
     run: str = ""
 
 
@@ -75,13 +76,15 @@ def writes(request: Request, limit: int = 50, actor: Actor = Depends(reader)):
 @router.post("/api/memory/store")
 def store(body: StoreIn, request: Request, actor: Actor = Depends(writer)):
     return _call(service.write, *_ctx(request), actor, kind="fact", text=body.text,
-                 title=body.title, tags=body.tags, links=body.links, run=body.run)
+                 title=body.title, tags=body.tags, links=body.links, run=body.run,
+                 supersedes=body.supersedes)
 
 
 @router.post("/api/memory/note")
 def write_note(body: StoreIn, request: Request, actor: Actor = Depends(writer)):
     return _call(service.write, *_ctx(request), actor, kind="note", text=body.text,
-                 title=body.title, tags=body.tags, links=body.links, run=body.run)
+                 title=body.title, tags=body.tags, links=body.links, run=body.run,
+                 supersedes=body.supersedes)
 
 
 @router.post("/api/memory/reindex")

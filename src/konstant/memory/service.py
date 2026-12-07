@@ -7,7 +7,9 @@ writer's pool and folder -> one commit in memory/.git authored by the writer -> 
 `refused`), and when the writer is a phase of a job (its run names one), as a `finding` on that
 job's trail with the payload `{"memory_refused": <kind>}`, which only the board can write and the
 verifier reads (verify/holdout.py). Every read labels each note with its source job and whether
-that job reached `verified`, verified-job lessons first (`label`).
+that job reached `verified`, verified-job lessons first (`label`). A write may name the notes it
+supersedes (`supersedes`); recall excludes superseded notes before the envelope wrap and states
+the drop (envelope.py, MC 13184).
 """
 from __future__ import annotations
 
@@ -177,10 +179,12 @@ def note_path(v: Vault, ns: str, writer: str, kind: str, title: str) -> str:
 
 
 def write(cfg, db_path, actor, *, kind: str, text: str, title: str = "", tags=(), links=(),
-          run: str = "") -> dict:
+          run: str = "", supersedes=()) -> dict:
     """Store a fact (`kind` fact: a new file under <pool>/<writer>/facts/) or write a named note
     (`kind` note: <pool>/<writer>/<title>.md, created or replaced). The pool is the writer's
-    (guard.write_pool: the judges' sealed pool, everyone else's shared one)."""
+    (guard.write_pool: the judges' sealed pool, everyone else's shared one). `supersedes`: paths
+    of notes this write retires — unknown, unreadable or one's own target path is a refusal
+    naming it; recall then drops them (MC 13184)."""
     from konstant.board.api.deps import add_trail
     from konstant.holdout import store as hstore
     mem = settings(cfg)
@@ -224,8 +228,26 @@ def write(cfg, db_path, actor, *, kind: str, text: str, title: str = "", tags=()
         if refused is not None:
             raise MemoryRefused(refused.message, 422)
         v = vault(cfg)
+        known = set(v.files())
+        sup = []
+        for x in supersedes or []:                     # the stored row carries the link, or no row
+            x = str(x).strip()
+            if not x:
+                continue
+            try:
+                x = safe_rel(x)
+            except VaultError as exc:
+                raise MemoryRefused(f"supersedes {str(x)!r}: {exc}") from None
+            if x not in known or not guard.can_read(actor.label, x):
+                raise MemoryRefused(f"supersedes unknown note {x!r}: not a note this identity "
+                                    "may read")
+            if x not in sup:
+                sup.append(x)
         rel = note_path(v, ns, actor.label, kind, title)
         rel = safe_rel(rel)
+        if rel in sup:
+            raise MemoryRefused(f"supersedes {rel!r}: a note cannot supersede the note it is "
+                                "written into")
         created = _now()
         if kind == "note" and (v.root / rel).is_file():
             try:
@@ -238,6 +260,8 @@ def write(cfg, db_path, actor, *, kind: str, text: str, title: str = "", tags=()
             meta["run"] = run
         if job is not None:
             meta["job"] = job
+        if sup:
+            meta["supersedes"] = sup
         body = text + ("\n\nRelated: " + ", ".join(f"[[{x}]]" for x in links) if links else "")
         content = note_mod.render(meta, body)
         try:
@@ -279,13 +303,17 @@ def recall(cfg, db_path, actor, query: str, limit: int = 0, pool: str = "") -> d
     ns = scope(cfg, actor, pool)
     limit = max(1, min(int(limit or settings(cfg)["recall_limit"]), 50))
     stats = _sync(cfg, db_path)
-    hits, mode = index(cfg).search(query, ns, not share(cfg), limit, embedder(cfg))
+    idx = index(cfg)
+    hits, mode = idx.search(query, ns, not share(cfg), limit, embedder(cfg))
     hits = label(db_path, hits)
     if stats.get("embed_error") and mode == "hybrid":
         mode = f"hybrid (some notes have no vector yet: {stats['embed_error']})"
+    targets, has_links = idx.supersede_state()
+    hits, superseded = envelope.drop(hits, targets)     # superseded before the wrap (MC 13184)
     return {"query": query, "mode": mode, "hits": hits, "pools": sorted(ns),
             "shared": share(cfg),
-            **envelope.wrap(hits, mode, limit=limit, shared=share(cfg), pool=pool)}
+            **envelope.wrap(hits, mode, limit=limit, shared=share(cfg), pool=pool,
+                            superseded=superseded, has_links=has_links)}
 
 
 def recent(cfg, db_path, actor, limit: int = 20, pool: str = "") -> dict:

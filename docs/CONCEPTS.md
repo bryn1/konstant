@@ -505,9 +505,13 @@ sessions left (decisions, pitfalls, how something works), recalled before new wo
   ```
 - **Recall answers in a four-key envelope** (MC 13147): `evidence` (the labelled hits),
   `derived` (how they were ranked), `limitations` (what the recall itself could not see: a
-  vector fallback, a pool scope, the top-N cut, hand-written notes not served) and `unknowns`
-  (what it could not answer but the board may hold: no vector consulted, no notes matching, no
-  supersede information). The keys sit beside the flat `hits`/`mode` they come with (one additive
+  vector fallback, a pool scope, the top-N cut, hand-written notes not served, superseded notes
+  excluded) and `unknowns`
+  (what it could not answer but the board may hold: no vector consulted, no notes matching,
+  no supersede data while no note declares one). A note can retire an earlier one:
+  `memory store --supersedes <path>` (MCP `kb_store`: `supersedes`) records what the stored note
+  supersedes; recall then excludes superseded notes from `evidence` and states the count in
+  `limitations`, and an unknown path refuses the store, naming it (MC 13184). The keys sit beside the flat `hits`/`mode` they come with (one additive
   release; the flat alias retires in its own named one), and every producer emits the same wrap:
   the board route, MCP `kb_recall` (its rendered text leads with the counts), the scenario
   writer's view, and the intake card's `PRIOR WORK` header. A reader weighs `evidence` only

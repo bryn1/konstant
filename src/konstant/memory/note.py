@@ -54,6 +54,12 @@ class Note:
     def updated(self) -> str:
         return str(self.meta.get("updated") or self.meta.get("created") or "")
 
+    @property
+    def supersedes(self) -> list:
+        """Paths this note records it supersedes (frontmatter `supersedes:`, MC 13184)."""
+        raw = self.meta.get("supersedes") or []
+        return [str(x) for x in raw] if isinstance(raw, (list, tuple)) else [str(raw)]
+
 
 def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()

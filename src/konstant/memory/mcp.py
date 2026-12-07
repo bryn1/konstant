@@ -51,10 +51,15 @@ def tool_list() -> list:
                         "Refused "
                         "when it carries a secret pattern's value (redacted) or anything from "
                         "the sealed holdout store. Distil a durable fact: no line numbers, no "
-                        "live counts, never a secret.",
+                        "live counts, never a secret. When it replaces an earlier note, name "
+                        "that note's path in supersedes: recall then drops it.",
          "inputSchema": {"type": "object", "properties": {
              "text": {"type": "string"}, "title": {"type": "string"}, "tags": _STR_LIST,
-             "links": _STR_LIST}, "required": ["text"]},
+             "links": _STR_LIST,
+             "supersedes": {"type": "array", "items": {"type": "string"},
+                            "description": "paths of notes this fact retires (from kb_recall); "
+                                           "an unknown path refuses the store"}},
+             "required": ["text"]},
          "annotations": {"readOnlyHint": False, "destructiveHint": False,
                          "openWorldHint": False}},
         {"name": "kb_note", "title": "Write a note",
@@ -105,6 +110,7 @@ class Server:
                 body = {"text": str(args.get("text", "")), "title": str(args.get("title", "")),
                         "tags": [str(t) for t in args.get("tags") or []],
                         "links": [str(t) for t in args.get("links") or []],
+                        "supersedes": [str(x) for x in args.get("supersedes") or []],
                         "run": _run_name()}
                 res = self.client.post("/api/memory/store" if name == "kb_store"
                                        else "/api/memory/note", body)

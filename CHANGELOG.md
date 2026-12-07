@@ -123,8 +123,9 @@ comes from a uv-style install.
   about `tests/triage/test_research.py` under a standalone uv-built interpreter.
 
 ### Known limits
-- Supersede-tracking is deferred: the envelope states "no supersede information" honestly
-  until the drop mechanism lands — a hit a later note overtook is still listed.
+- Supersede-tracking was deferred at this release: the envelope stated "no supersede
+  information" honestly until the drop mechanism landed (MC 13184) — at this release a hit a
+  later note overtook was still listed.
 - The flat `hits` alias retires in its own named release, not here; both keys ship until
   then, so consumers can adopt the envelope at leisure.
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is

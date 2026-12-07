@@ -59,7 +59,8 @@ def collect(client, drafts: Path, log=print) -> list:
         n = note_mod.parse(f.read_text(encoding="utf-8", errors="replace"), f.name)
         try:
             res = client.post("/api/memory/note", {"title": n.title, "text": n.body,
-                                                   "tags": n.tags[:16]})
+                                                   "tags": n.tags[:16],
+                                                   "supersedes": n.supersedes})
             stored.append(res["path"])
         except ClientError as exc:
             log(f"konstant holdout: a scenario-writer note was not stored: {exc.message}")
@@ -88,14 +89,20 @@ class ViewClient:
         for h in hits:
             h.update(trust.get(h["path"]) or {"trust": "unknown", "verified": None, "job": None})
         hits.sort(key=lambda h: 0 if h.get("verified") else 1)
+        targets, has_links = self.index.supersede_state()
+        hits, superseded = envelope.drop(hits, targets)     # the same drop as the board (MC 13184)
         return {"query": params.get("q", ""), "mode": f"{mode}, read-only view", "hits": hits,
-                **envelope.wrap(hits, mode, limit=limit, shared=True)}
+                **envelope.wrap(hits, mode, limit=limit, shared=True,
+                                superseded=superseded, has_links=has_links)}
 
     def post(self, path: str, body: dict) -> dict:
         title = note_mod.file_title(body.get("title") or note_mod.title_from(body["text"]))
         stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
         p = self.out / f"{stamp} {title}.md"
         meta = {"title": body.get("title") or title, "tags": list(body.get("tags") or [])}
+        sup = [str(x).strip() for x in body.get("supersedes") or [] if str(x).strip()]
+        if sup:
+            meta["supersedes"] = sup          # the link rides to collect(), which posts it on
         p.write_text(note_mod.render(meta, body.get("text", "")), encoding="utf-8")
         os.chmod(p, 0o600)
         return {"path": f"(sealed pool, stored after the phase) {p.name}", "commit": "-" * 12,

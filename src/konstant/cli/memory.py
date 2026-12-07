@@ -31,17 +31,19 @@ def cmd_recall(ctx) -> int:
     return EXIT_OK
 
 
-def _write(ctx, route: str, title: str, text: str) -> int:
+def _write(ctx, route: str, title: str, text: str, supersedes=()) -> int:
     a = ctx.args
     res = ctx.client().post(route, {"text": text, "title": title, "tags": a.tag or [],
-                                    "links": a.link or [], "run": _run()})
+                                    "links": a.link or [], "supersedes": list(supersedes),
+                                    "run": _run()})
     ctx.out(res, f"STORED {res['path']} commit={res['commit'][:12]} pool={res['pool']}"
             + (f" (embedding: {res['embed_error']})" if res.get("embed_error") else ""))
     return EXIT_OK
 
 
 def cmd_store(ctx) -> int:
-    return _write(ctx, "/api/memory/store", ctx.args.title or "", _text(ctx.args.text))
+    return _write(ctx, "/api/memory/store", ctx.args.title or "", _text(ctx.args.text),
+                  ctx.args.supersedes or [])
 
 
 def cmd_note(ctx) -> int:
@@ -121,6 +123,9 @@ def register(sub, leaf) -> None:
                       help="store a fact (the shared pool; the judges' sealed one)")
     s.add_argument("text", help="the fact, or - for stdin")
     s.add_argument("--title")
+    s.add_argument("--supersedes", action="append", metavar="PATH",
+                   help="path of a note this fact retires; recall drops it (repeatable; an "
+                        "unknown path refuses the store)")
     for q in (s,):
         q.add_argument("--tag", action="append", help="a tag (repeatable)")
         q.add_argument("--link", action="append", help="a [[wikilink]] target (repeatable)")

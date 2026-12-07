@@ -43,8 +43,8 @@ details: [CHANGELOG.md](CHANGELOG.md).
 
 ## Known limits
 
-- The envelope states "no supersede information" until the supersede-drop lands: a hit a later
-  note overtook is still listed, and the envelope says so.
+- The envelope stated "no supersede information" until the supersede-drop landed (MC 13184):
+  at this release a hit a later note overtook was still listed, and the envelope said so.
 - The flat `hits` alias stays until its own named removal; both keys ship meanwhile.
 - The default harness remains `claude`; `dsh` is documented and selectable — the open product
   decision it has been since 0.6.0.

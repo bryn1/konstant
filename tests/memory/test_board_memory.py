@@ -47,7 +47,7 @@ def test_recall_answers_in_the_four_key_envelope(mb):
     assert "bm25" in r["derived"] and "verified-job lessons first" in r["derived"]
     assert "notes konstant did not write are not served" in " ".join(r["limitations"])
     assert "no vector similarity consulted" in r["unknowns"]
-    assert "no supersede information" in r["unknowns"]                  # the honest v1 line
+    assert "no supersede data: no note declares another superseded" in r["unknowns"]  # computed
     empty = mb.recall("planner", "giraffe").json()
     assert ("no notes match; the board may still hold work: try job search"
             in empty["unknowns"])
