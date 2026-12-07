@@ -91,7 +91,7 @@ class ViewClient:
         hits.sort(key=lambda h: 0 if h.get("verified") else 1)
         targets, has_links = self.index.supersede_state()
         hits, superseded = envelope.drop(hits, targets)     # the same drop as the board (MC 13184)
-        return {"query": params.get("q", ""), "mode": f"{mode}, read-only view", "hits": hits,
+        return {"query": params.get("q", ""), "mode": f"{mode}, read-only view",
                 **envelope.wrap(hits, mode, limit=limit, shared=True,
                                 superseded=superseded, has_links=has_links)}
 

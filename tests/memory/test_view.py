@@ -45,8 +45,8 @@ def test_view_reads_the_shared_pool_and_its_notes_land_sealed(mb, tmp_path):
     env = view.prepare(BoardClient(mb, "scenario"), drafts)
     vc = view.ViewClient(env[view.VIEW_ENV], env[view.OUT_ENV])
     res = vc.get("/api/memory/recall", q="greeting")
-    assert res["hits"][0]["path"].startswith("shared/worker/facts/")
-    assert res["hits"][0]["trust"] == f"verified job {job}" and "read-only view" in res["mode"]
+    assert res["evidence"][0]["path"].startswith("shared/worker/facts/")
+    assert res["evidence"][0]["trust"] == f"verified job {job}" and "read-only view" in res["mode"]
     vc.post("/api/memory/note", {"title": "scenario lesson", "text": "zebra inputs only"})
     stored = view.collect(BoardClient(mb, "scenario"), drafts)
     # the sealed-pool path is opaque (a hash of the title, not the text): the phase-readable
@@ -65,8 +65,8 @@ def test_view_recall_carries_the_same_envelope_as_the_board(mb, tmp_path):
     env = view.prepare(BoardClient(mb, "scenario"), drafts)
     vc = view.ViewClient(env[view.VIEW_ENV], env[view.OUT_ENV])
     res = vc.get("/api/memory/recall", q="greeting")
-    assert {"evidence", "derived", "limitations", "unknowns", "hits", "mode"} <= set(res)
-    assert "read-only view" in res["mode"] and res["evidence"] == res["hits"]
+    assert {"evidence", "derived", "limitations", "unknowns", "mode"} <= set(res)
+    assert "read-only view" in res["mode"] and "hits" not in res   # the alias is retired
     board = mb.recall("worker", "greeting").json()
     assert res["derived"] == board["derived"] and res["unknowns"] == board["unknowns"]
     assert all(x in board["limitations"] for x in res["limitations"])   # nothing invented
@@ -101,6 +101,6 @@ def test_intake_scenario_writer_recalls_the_shared_pool_and_writes_sealed(iws):
     assert any(p.startswith("sealed/scenario/") for p in sealed)
     assert all("lesson" not in p for p in sealed if p.startswith("sealed/scenario/"))
     for who in ("worker", "planner", "orchestrator"):
-        got = iws.json("--as", who, "memory", "recall", "proof", "inputs")["hits"]
+        got = iws.json("--as", who, "memory", "recall", "proof", "inputs")["evidence"]
         assert all(not h["path"].startswith("sealed/") for h in got), who
     assert not (store / "2" / "drafts").exists()                        # .memory went with it

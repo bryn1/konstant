@@ -1,12 +1,14 @@
 """The four-key recall envelope (the fleet kb envelope's port, MC 13132 spec §2): every recall
-producer answers with four keys beside the flat ones - `evidence` (the labelled hits), `derived` (how they were ranked), `limitations` (what this recall itself could
+producer answers with four keys beside `mode`/`pools`/`shared` - `evidence` (the labelled hits,
+the ONE hit list since its named release, MC 13184: the flat `hits` alias 0.6.1 promised to
+retire is gone), `derived` (how they were ranked), `limitations` (what this recall itself could
 not see: a fallback, a scope, the top-N cut, hand-written notes not served, superseded notes
 dropped) and `unknowns` (what it could not answer but the board may still hold). The lists are
 computed from the recall's own state, never fixed text - including the supersede state (MC 13184):
 the drop count when this recall excluded superseded notes, `no supersede data` while the store
 declares no link. A reader weighs evidence only after limitations/unknowns: a hit is a lead to
 verify. One wrap for both producers (`service.recall`, the view's `ViewClient`), so the two can
-never diverge; the flat `hits` alias retires in its own named release, not here (spec R4).
+never diverge.
 """
 from __future__ import annotations
 

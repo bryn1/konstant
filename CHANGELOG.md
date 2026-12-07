@@ -24,9 +24,10 @@ author metadata into the scan report, honestly as a census — it warns, it gate
 - Metadata is censused, not scanned: the census names and counts commit author emails; it
   inspects no content. Content remains the scanned plane — patterns, denylist and the scan's
   exit semantics are unchanged.
-- The flat `hits` alias removal in recall and the supersede-drop are still deferred — the
-  envelope states "no supersede information" honestly until the drop lands (both unchanged
-  from 0.7.1).
+- At this release the flat `hits` alias removal and the supersede-drop were still deferred
+  (both unchanged from 0.7.1): the envelope stated "no supersede information" honestly until
+  the drop landed, and both have since resolved with MC 13184 — the drop landed and the
+  flat alias retired, `evidence` being the single hit list..
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is
   the default is still an open product decision (unchanged).
 - Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
@@ -53,9 +54,10 @@ guard is never approvable: it is not a 5.4 decision row.
   on the base is asserted untouched after every ship.
 
 ### Known limits
-- The flat `hits` alias removal in recall and the supersede-drop are still deferred — the
-  envelope states "no supersede information" honestly until the drop lands (both unchanged
-  from 0.7.0).
+- At this release the flat `hits` alias removal and the supersede-drop were still deferred
+  (both unchanged from 0.7.0): the envelope stated "no supersede information" honestly until
+  the drop landed, and both have since resolved with MC 13184 — the drop landed and the
+  flat alias retired, `evidence` being the single hit list..
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is
   the default is still an open product decision (unchanged).
 - Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
@@ -89,9 +91,10 @@ konstant carried the wrong word out. Two hygiene-gate fixes ride along from the 
   hygiene key fails closed (`unknown key 'gate.hygiene.target'`).
 
 ### Known limits
-- The flat `hits` alias removal in recall and the supersede-drop are still deferred — the
-  envelope states "no supersede information" honestly until the drop lands (both unchanged
-  from 0.6.1).
+- At this release the flat `hits` alias removal and the supersede-drop were still deferred
+  (both unchanged from 0.6.1): the envelope stated "no supersede information" honestly until
+  the drop landed, and both have since resolved with MC 13184 — the drop landed and the
+  flat alias retired, `evidence` being the single hit list..
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is
   the default is still an open product decision (unchanged).
 - Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
@@ -126,8 +129,9 @@ comes from a uv-style install.
 - Supersede-tracking was deferred at this release: the envelope stated "no supersede
   information" honestly until the drop mechanism landed (MC 13184) — at this release a hit a
   later note overtook was still listed.
-- The flat `hits` alias retires in its own named release, not here; both keys ship until
-  then, so consumers can adopt the envelope at leisure.
+- The flat `hits` alias was announced to retire in its own named release, not here; both
+  keys shipped until then, so consumers could adopt the envelope at leisure (it retired
+  with MC 13184).
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is
   the default is still an open product decision (unchanged).
 - Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).

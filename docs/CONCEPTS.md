@@ -511,8 +511,10 @@ sessions left (decisions, pitfalls, how something works), recalled before new wo
   no supersede data while no note declares one). A note can retire an earlier one:
   `memory store --supersedes <path>` (MCP `kb_store`: `supersedes`) records what the stored note
   supersedes; recall then excludes superseded notes from `evidence` and states the count in
-  `limitations`, and an unknown path refuses the store, naming it (MC 13184). The keys sit beside the flat `hits`/`mode` they come with (one additive
-  release; the flat alias retires in its own named one), and every producer emits the same wrap:
+  `limitations`, and an unknown path refuses the store, naming it (MC 13184). The keys sit beside
+  `mode`/`pools`/`shared`: `evidence` is the single hit list — the flat `hits` alias 0.6.1 added
+  for one additive release retired in its own named one (MC 13184), consumers read `evidence`
+  (`r.hits` became `r.evidence`). Every producer emits the same wrap:
   the board route, MCP `kb_recall` (its rendered text leads with the counts), the scenario
   writer's view, and the intake card's `PRIOR WORK` header. A reader weighs `evidence` only
   after `limitations`/`unknowns`: a hit is a lead to verify, never truth. Store hygiene is the

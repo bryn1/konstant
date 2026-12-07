@@ -38,7 +38,7 @@ def tool_list() -> list:
          "description": "Search konstant's memory vault (notes of earlier jobs and sessions) "
                         "and return the best matching notes with a snippet. A hint, never "
                         "evidence. The answer carries an envelope: read limitations/unknowns "
-                        "before weighing the hits.",
+                        "before weighing the evidence.",
          "inputSchema": {"type": "object", "properties": {
              "query": {"type": "string", "description": "what to look for"},
              "limit": {"type": "integer", "minimum": 1, "maximum": 50},
@@ -79,7 +79,7 @@ def _run_name() -> str:
 
 
 def render_hits(res: dict) -> str:
-    hits = res.get("hits") or []
+    hits = res.get("evidence") or []
     head = f"{len(hits)} note(s) for {res.get('query', '')!r} ({res.get('mode', '')} recall)"
     lines = [head]
     if envelope.has(res):

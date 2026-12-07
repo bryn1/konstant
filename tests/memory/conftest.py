@@ -32,7 +32,7 @@ class MemBoard(Board):
     def paths(self, who: str, q: str) -> list:
         r = self.recall(who, q)
         assert r.status_code == 200, r.text
-        return [h["path"] for h in r.json()["hits"]]
+        return [h["path"] for h in r.json()["evidence"]]
 
     def hand_note(self, rel: str, text: str):
         p = self.home / "memory" / rel

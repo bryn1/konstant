@@ -15,8 +15,8 @@ Python interpreter comes from a uv-style install.
   serve) and `unknowns` (what it could not answer and the board may still hold). The lists are
   computed from each recall's own state, never fixed text: a hit is a lead to verify, and what
   the recall could not see now stands in front of the hits.
-- Additive: `hits` and `mode` keep working; nothing a consumer read before broke. The flat
-  `hits` alias retires in its own named release, not here.
+- Additive then: `hits` and `mode` kept working and nothing a consumer read before broke.
+  The flat `hits` alias retired in its own named release (MC 13184).
 - Store hygiene now ships in the MCP instructions as text — never store a secret, a line
   number or a live count. A text rule, not a scanner: the scanner is a named defer.
 
@@ -45,7 +45,8 @@ details: [CHANGELOG.md](CHANGELOG.md).
 
 - The envelope stated "no supersede information" until the supersede-drop landed (MC 13184):
   at this release a hit a later note overtook was still listed, and the envelope said so.
-- The flat `hits` alias stays until its own named removal; both keys ship meanwhile.
+- The flat `hits` alias stayed until its own named removal, which landed with MC 13184;
+  both keys shipped meanwhile.
 - The default harness remains `claude`; `dsh` is documented and selectable — the open product
   decision it has been since 0.6.0.
 - Release assets are verified by same-origin `sha256` sidecars, not signatures.

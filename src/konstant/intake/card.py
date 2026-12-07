@@ -138,7 +138,7 @@ def prior_notes(look: Lookup, words: list, limit: int) -> tuple:
         return [], ("memory not recalled: " + (look.errors[-1] if look.errors else "no board"))
     hits = [{"path": h.get("path"), "title": _one_line(h.get("title"), 100),
              "trust": h.get("trust"), "verified": h.get("verified"), "job": h.get("job"),
-             "snippet": _one_line(h.get("snippet"))} for h in res.get("hits", [])]
+             "snippet": _one_line(h.get("snippet"))} for h in res.get("evidence", [])]
     note = f"{res.get('mode', 'lexical')} recall, {len(hits)} hit(s)"
     if envelope.has(res):
         note += f"; {envelope.counts(res)}"        # the header names what the recall could not see

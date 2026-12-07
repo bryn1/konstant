@@ -310,7 +310,7 @@ def recall(cfg, db_path, actor, query: str, limit: int = 0, pool: str = "") -> d
         mode = f"hybrid (some notes have no vector yet: {stats['embed_error']})"
     targets, has_links = idx.supersede_state()
     hits, superseded = envelope.drop(hits, targets)     # superseded before the wrap (MC 13184)
-    return {"query": query, "mode": mode, "hits": hits, "pools": sorted(ns),
+    return {"query": query, "mode": mode, "pools": sorted(ns),
             "shared": share(cfg),
             **envelope.wrap(hits, mode, limit=limit, shared=share(cfg), pool=pool,
                             superseded=superseded, has_links=has_links)}

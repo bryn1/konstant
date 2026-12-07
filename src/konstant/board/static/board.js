@@ -93,7 +93,7 @@
 
   async function recall(q) {
     const r = await api("/api/memory/recall?limit=20&q=" + encodeURIComponent(q));
-    listNotes(r.hits, r.hits.length + " note(s) for \u201c" + q + "\u201d (" + r.mode + " recall)");
+    listNotes(r.evidence, r.evidence.length + " note(s) for \u201c" + q + "\u201d (" + r.mode + " recall)");
   }
 
   async function showNote(path) {

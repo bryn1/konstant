@@ -36,9 +36,9 @@ def test_chroma_engine_hybrid_recall_and_pools(tmp_path):
         assert mb.store("verifier", "A feline was seen near the verdict.").status_code == 200
         r = mb.recall("worker", "kitten").json()
         assert r["mode"] == "hybrid"
-        assert [h["pool"] for h in r["hits"]] == ["shared"]           # the verifier's is sealed
+        assert [h["pool"] for h in r["evidence"]] == ["shared"]           # the verifier's is sealed
         assert (tmp_path / "var" / "memory" / "chroma").is_dir()
-        owner = [h["pool"] for h in mb.recall("owner", "kitten").json()["hits"]]
+        owner = [h["pool"] for h in mb.recall("owner", "kitten").json()["evidence"]]
         assert sorted(owner) == ["sealed", "shared"]
         assert mb.call("orchestrator", "POST", "/api/memory/reindex").json()["embedded"] == 2
-        assert mb.recall("worker", "kitten").json()["hits"][0]["pool"] == "shared"
+        assert mb.recall("worker", "kitten").json()["evidence"][0]["pool"] == "shared"

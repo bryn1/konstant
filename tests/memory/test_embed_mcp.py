@@ -59,7 +59,7 @@ class FakeClient:
             raise ClientError("board unreachable at http://127.0.0.1:1")
         hits = [{"title": "Ports", "pool": "shared", "actor": "worker",
                  "path": "worker/Ports.md", "snippet": "the [port] clashes"}]
-        return {"query": params["q"], "mode": "lexical", "hits": hits, "evidence": hits,
+        return {"query": params["q"], "mode": "lexical", "evidence": hits,
                 "derived": "lexical: ranked by bm25 over the FTS index, verified-job "
                            "lessons first",
                 "limitations": ["notes konstant did not write are not served"], "unknowns": []}
@@ -100,7 +100,8 @@ def test_mcp_handshake_list_and_call(monkeypatch):
     assert "limitations/unknowns first: 1 limitation(s), 0 unknown(s)" in text.splitlines()[1]
     assert res[3]["result"]["isError"] is False
     assert c.calls[1] == ("POST", "/api/memory/store", {"text": "x", "title": "", "tags": ["a"],
-                                                        "links": [], "supersedes": [], "run": "20261102-run1"})
+                                                        "links": [], "supersedes": [],
+                                                        "run": "20261102-run1"})
     assert res[4]["error"]["code"] == -32601
 
 

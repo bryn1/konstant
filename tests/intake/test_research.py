@@ -199,7 +199,7 @@ def test_runner_researches_first_and_producers_see_only_the_summary(bws, web):
     rows = log.get("writes", log) if isinstance(log, dict) else log
     assert any(r.get("actor") == "researcher" and r.get("state") == "stored" for r in rows), log
     hits = json.loads(bws.ok("--as", "worker", "--json", "memory", "recall", "greet",
-                             "name").stdout)["hits"]
+                             "name").stdout)["evidence"]
     assert any(h["path"].startswith("shared/researcher/") for h in hits), hits
 
 

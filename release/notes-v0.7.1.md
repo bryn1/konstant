@@ -40,8 +40,9 @@ upgrading. Full details: [CHANGELOG.md](CHANGELOG.md).
 ## Known limits
 
 - The flat recall `hits` alias removal and the supersede-drop were still deferred at this
-  release, as in 0.7.0: the envelope stated "no supersede information" until the drop landed
-  (it landed with MC 13184; the alias still ships).
+  release, as in 0.7.0: the envelope stated "no supersede information" until the drop landed.
+  Both have since resolved with MC 13184 — the drop landed and the flat alias retired,
+  `evidence` being the single hit list.
 - The default harness remains `claude`; `dsh` is documented and selectable — the open product
   decision it has been since 0.6.0.
 - Release assets are verified by same-origin `sha256` sidecars, not signatures.

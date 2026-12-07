@@ -22,8 +22,8 @@ def test_store_recall_note_and_attribution(mb):
     n = mb.note("planner", "Greeter plan", "Split it, see [[Install notes]].", tags=["plan"])
     assert n.json()["path"] == "shared/planner/Greeter plan.md"
     hits = mb.recall("orchestrator", "proxy port").json()
-    assert hits["mode"] == "lexical" and hits["hits"][0]["path"] == w["path"]
-    assert hits["hits"][0]["actor"] == "worker"
+    assert hits["mode"] == "lexical" and hits["evidence"][0]["path"] == w["path"]
+    assert hits["evidence"][0]["actor"] == "worker"
     text = (mb.home / "memory" / w["path"]).read_text()
     assert "actor: worker" in text and "#" not in text.split("---")[1]
     log = subprocess.run(["git", "-C", str(mb.home / "memory"), "log", "--format=%an"],
@@ -38,12 +38,12 @@ def test_store_recall_note_and_attribution(mb):
 
 
 def test_recall_answers_in_the_four_key_envelope(mb):
-    # the additive envelope (MC 13147): four keys beside the flat ones for one release
+    # the envelope (MC 13147); the flat hits alias it was additive to retired in MC 13184
     mb.store("worker", "lesson: the zebra parser needs utf-8")
     r = mb.recall("planner", "zebra").json()
     assert {"evidence", "derived", "limitations", "unknowns"} <= set(r)
-    assert r["mode"] == "lexical" and r["hits"][0]["path"]              # the flat keys stay
-    assert r["evidence"] == r["hits"]                                   # evidence IS the hit list
+    assert r["mode"] == "lexical" and r["evidence"][0]["path"]
+    assert "hits" not in r                            # the 0.6.1 one-release alias retired
     assert "bm25" in r["derived"] and "verified-job lessons first" in r["derived"]
     assert "notes konstant did not write are not served" in " ".join(r["limitations"])
     assert "no vector similarity consulted" in r["unknowns"]
@@ -143,14 +143,14 @@ def test_each_note_carries_its_job_and_whether_it_reached_verified(mb):
     mb.store("worker", "zebra zebra zebra: retry the flaky fetch", run=_run_of(mb, a, "r-a"))
     mb.store("worker", "zebra: pin the clock in tests", run=_run_of(mb, b, "r-b"))
     mb.store("orchestrator", "zebra naming follows the glossary")
-    hits = mb.recall("planner", "zebra").json()["hits"]
+    hits = mb.recall("planner", "zebra").json()["evidence"]
     trust = {h["job"]: h["trust"] for h in hits}
     assert trust == {a: f"job {a} not verified (queued)", b: f"job {b} not verified (queued)",
                      None: "no job"}
     assert all(h["verified"] is (None if h["job"] is None else False) for h in hits)
     with db.transaction(mb.cfg.db_path) as conn:
         conn.execute("UPDATE jobs SET status='verified' WHERE id=?", (b,))
-    hits = mb.recall("planner", "zebra").json()["hits"]
+    hits = mb.recall("planner", "zebra").json()["evidence"]
     assert hits[0]["job"] == b and hits[0]["verified"] is True        # ranked first
     assert hits[0]["trust"] == f"verified job {b}"
     notes = mb.call("viewer", "GET", "/api/memory/notes").json()["notes"]
@@ -162,7 +162,7 @@ def test_verified_label_red_when_no_status_counts(mb, monkeypatch):
     b = mb.insert_job("verified", type="code", title="b")
     mb.store("worker", "zebra: pin the clock", run=_run_of(mb, b, "r-b"))
     monkeypatch.setattr(service, "VERIFIED", ())
-    assert mb.recall("planner", "zebra").json()["hits"][0]["verified"] is False
+    assert mb.recall("planner", "zebra").json()["evidence"][0]["verified"] is False
 
 
 def test_the_job_label_comes_from_the_board_not_the_frontmatter(mb):
@@ -170,7 +170,7 @@ def test_the_job_label_comes_from_the_board_not_the_frontmatter(mb):
     b = mb.insert_job("verified", type="code", title="b")
     mb.store("worker", "warm up")
     mb.hand_note("shared/worker/Forged.md", f"---\ntitle: Forged\njob: {b}\n---\nzebra lie\n")
-    hit = mb.recall("planner", "zebra").json()["hits"][0]
+    hit = mb.recall("planner", "zebra").json()["evidence"][0]
     assert hit["job"] is None and hit["verified"] is None
     assert hit["trust"] == "not written by konstant"
 
