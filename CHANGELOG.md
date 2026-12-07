@@ -4,6 +4,41 @@ All notable changes to konstant. Versions follow [Semantic Versioning](https://s
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-07
+
+Memory v2: the recall envelope's two named deferrals land in one release. A stored note can
+declare what it retires, and recall drops the retired notes out of `evidence`; and the flat
+`hits` alias — which 0.6.1 promised to retire in its own named release — is gone. The alias
+removal is the breaking change, and the reason for the minor bump.
+
+### Changed
+- **BREAKING — the flat `hits` alias is removed; `evidence` is the single hit list (MC 13184)**:
+  recall results carry `evidence`/`derived`/`limitations`/`unknowns` beside `mode`/`pools`/`shared`
+  (and `query`); the duplicate flat key is gone. Migration is one line — `r.hits` → `r.evidence`.
+  The board, the MCP tools, the scenario writer's view and the intake card's prior-work reader
+  migrate with this release.
+
+### Added
+- **The supersede-drop (MC 13184)**: `memory store --supersedes <path>` (MCP `kb_store`:
+  `supersedes`) records what the stored note retires — the row carries the link as frontmatter
+  and as the index's new `supersedes` column (the cache schema bumps to 2; an old cache reindexes
+  itself, it is a cache). An unknown, unreadable or own-target id refuses the store fail-loud,
+  naming it — nothing lands. Recall excludes superseded notes from `evidence` before the envelope
+  wrap and `limitations` names the count ("N superseded note(s) excluded"); all four producer
+  surfaces (the board route, the scenario writer's view, the MCP tools, the intake card's PRIOR
+  WORK note) show the same drop through the shared wrap. The supersede state is computed, never
+  fixed text: the v1 hardcoded unknown "no supersede information" is gone, `unknowns` carries
+  "no supersede data" only while the store declares no link.
+
+### Known limits
+- The drop is count-only disclosure: `limitations` names how many superseded notes were excluded,
+  not which ones.
+- Supersede is cross-pool by design: a note is superseded by any later note that names it, in any
+  readable pool, and every pool counts toward the drop.
+- The default harness remains `claude`; `dsh` is documented and selectable, and which name is
+  the default is still an open product decision (unchanged).
+- Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
+
 ## [0.7.2] - 2026-12-07
 
 The scan inspects packaged content. A history-wide manual sweep found a plane it never named:
@@ -27,7 +62,7 @@ author metadata into the scan report, honestly as a census — it warns, it gate
 - At this release the flat `hits` alias removal and the supersede-drop were still deferred
   (both unchanged from 0.7.1): the envelope stated "no supersede information" honestly until
   the drop landed, and both have since resolved with MC 13184 — the drop landed and the
-  flat alias retired, `evidence` being the single hit list..
+  flat alias retired, `evidence` being the single hit list.
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is
   the default is still an open product decision (unchanged).
 - Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
@@ -57,7 +92,7 @@ guard is never approvable: it is not a 5.4 decision row.
 - At this release the flat `hits` alias removal and the supersede-drop were still deferred
   (both unchanged from 0.7.0): the envelope stated "no supersede information" honestly until
   the drop landed, and both have since resolved with MC 13184 — the drop landed and the
-  flat alias retired, `evidence` being the single hit list..
+  flat alias retired, `evidence` being the single hit list.
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is
   the default is still an open product decision (unchanged).
 - Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
@@ -94,7 +129,7 @@ konstant carried the wrong word out. Two hygiene-gate fixes ride along from the 
 - At this release the flat `hits` alias removal and the supersede-drop were still deferred
   (both unchanged from 0.6.1): the envelope stated "no supersede information" honestly until
   the drop landed, and both have since resolved with MC 13184 — the drop landed and the
-  flat alias retired, `evidence` being the single hit list..
+  flat alias retired, `evidence` being the single hit list.
 - The default harness remains `claude`; `dsh` is documented and selectable, and which name is
   the default is still an open product decision (unchanged).
 - Release assets are verified by same-origin `sha256` sidecars, not signatures (unchanged).
