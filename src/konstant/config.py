@@ -99,8 +99,12 @@ DEFAULTS: dict = {
         # task that names none ([job:N]); the task text is the brief, so it needs a DoD section
         "file_job": False,
         # the wall-clock limit of one phase, per phase agent or task type, `default` for the
-        # rest (unset: [harness] timeout_s). No limit on the goal itself (owner decision Q5)
-        "phase_timeout_s": {"tester": 7200, "reviewer": 7200},
+        # rest (unset: [harness] timeout_s). No limit on the goal itself (owner decision Q5).
+        # The researcher and the research type are sized with the thorough verifying phases
+        # (MC 13475: on the 3600 s coder fallback a web-research phase hit exit 124 every
+        # cycle, three cycles, and the run delivered a clean tree and zero)
+        "phase_timeout_s": {"tester": 7200, "reviewer": 7200, "researcher": 7200,
+                            "research": 7200},
     },
     # intake (konstant/intake/, CONCEPTS "Intake"): research "required" | "off" (doctor WARNs)
     "intake": {"fanout_min": 3, "prior_limit": 5, "research": "required"},

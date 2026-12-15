@@ -2,7 +2,19 @@
 
 All notable changes to konstant. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.1] - 2026-12-15
+
+### Fixed
+- **A run could deliver zero after burned research cycles (MC 13475, bench-proven: about half
+  of the reward-0 episodes).** Three linked defects: the closed researcher's TOO-LONG summary
+  was a dead end (the byte gate stands, but the researcher is now re-asked ONCE with the limit
+  named); a researcher phase had no `[gate] phase_timeout_s` entry and fell back to the 3600 s
+  harness timeout, hitting exit 124 every cycle (research is now sized with the thorough phases,
+  7200 s, and the closed researcher draws the same table; a timed-out phase is stopped
+  SIGTERM-then-SIGKILL so it can flush its work); and the DoD loop respawned the identical
+  producer on the identical FAIL, then ended with a clean tree — the first repeated reason now
+  earns one escalated resume carrying the prior failure, and an exhausted loop commits the
+  project's partial work (partial delivery beats zero delivery).
 
 ## [0.8.0] - 2026-12-07
 

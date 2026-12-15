@@ -77,6 +77,38 @@ def test_run_timeout_kills_the_group(tmp_path):
     assert res.timed_out and res.rc == 124 and res.seconds < 10
 
 
+# --- MC 13475 FIX-2: a research phase sized like one, stopped like kill_all -------------------
+
+def test_the_research_phase_gets_a_research_sized_default(tmp_path):
+    # bench MC 13475: a researcher phase had no [gate] phase_timeout_s entry and fell back to
+    # the 3600 s [harness] timeout — it hit exit 124 every cycle and the run delivered zero;
+    # research is now sized with the thorough verifying phases (L5-7 finding 3's precedent)
+    from konstant import catalog, config
+    (tmp_path / "konstant.toml").write_text('[harness]\nname = "command"\n'
+                                            'command = "true {prompt_file}"\n')
+    hs = harness.HarnessSet(config.load(tmp_path).data["harness"], tmp_path, catalog.load())
+    assert hs.phase_timeout("researcher") == 7200
+    assert hs.phase_timeout("architect", "research") == 7200
+    assert hs.phase_timeout("coder", "code") == 3600        # the rest keep the harness default
+    (tmp_path / "konstant.toml").write_text('[harness]\nname = "command"\n'
+                                            'command = "true {prompt_file}"\n'
+                                            '[gate.phase_timeout_s]\nresearcher = 900\n')
+    hs = harness.HarnessSet(config.load(tmp_path).data["harness"], tmp_path, catalog.load())
+    assert hs.phase_timeout("researcher") == 900            # still workspace-configurable
+
+
+def test_run_timeout_stops_clean_and_keeps_what_the_phase_flushed(tmp_path):
+    # MC 13475: the timeout path SIGKILLed the phase group at once, destroying useful work;
+    # it now stops in kill_all's own order — SIGTERM, grace, SIGKILL. The flushed marker is
+    # the red marker: an instant SIGKILL never lets the phase write it.
+    script = tmp_path / "flush.sh"
+    script.write_text("trap 'echo flushed > flushed.txt; exit 0' TERM\nsleep 30 &\nwait\n")
+    h = Harness(f"sh {script} {{prompt_file}}", timeout_s=1, workspace=tmp_path, jail=False)
+    res = h.run("x", agent="a", cwd=tmp_path, run_dir=tmp_path / "run", label="g")
+    assert res.timed_out and res.rc == 124                  # the stop is still a timeout
+    assert (tmp_path / "flushed.txt").read_text().strip() == "flushed"
+
+
 def test_run_missing_binary_is_127(tmp_path):
     h = Harness("no-such-harness-binary {prompt_file}", workspace=tmp_path)
     assert h.run("x", agent="a", cwd=tmp_path, run_dir=tmp_path, label="m").rc == 127

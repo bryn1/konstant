@@ -448,7 +448,9 @@ and "Can you implement X in a.py?" run ungated.
   `HOME`/`XDG_*` in that private home. konstant parses `SUMMARY.md` (`parse`): only `RESEARCH`,
   `SOURCE | S<n> | <http(s) URL> | LICENCE <id> | ...`, `FINDING | ... | S<n>`, `REUSE | ... |
   S<n>` and `NOTHING-FOUND` rows survive; an uncited row, a bad source, a missing licence, control
-  characters, > 16 KiB or an instruction-shaped line (`INJECTION`) refuse it. The accepted summary
+  characters, > 16 KiB or an instruction-shaped line (`INJECTION`) refuse it; a TOO-LONG
+  refusal re-asks the same researcher ONCE with the byte limit named (MC 13475; INJECTION and
+  CONTROL refusals are final). The accepted summary
   is rendered by konstant (`render`, framed as data), stored as a note in the shared pool through
   the `researcher` token (tags `research`, `licence-notes`), written to `result.json` and handed to
   every phase prompt (`rec["research"]`); a refused one is described, never passed on.
@@ -617,6 +619,12 @@ The runner is the enforcing mode: konstant, not the model, drives the phases.
    orchestrator: DONE.md), then the close-out, up to `[gate] max_resumes` (3); stop early when
    the first reason repeats unchanged between two rounds (whitespace, timestamps, shas and the run
    paths normalised) or when its owner is `none` (AUTHORSHIP). BLOCKED is never resumed.
+   The resume that first meets a repeated unchanged reason is ESCALATED once: its feedback names
+   the prior failure and demands a material change or an honest partial (MC 13475: respawning
+   the identical producer on the identical FAIL was half of the bench's reward-0 episodes); a
+   second unchanged repeat stops. A loop that stops UNMET with its cycles spent delivers the
+   partial: the project's uncommitted work is committed (`loop.deliver_partial`; partial
+   delivery beats zero delivery).
 7. MET with `--job` → `konstant job close` with evidence = `VERIFY_CMD: <python> -m konstant task
    check --offline <run>` + `VERIFY_EXIT=0` + the DONE.md rows (`<run>/evidence.md`), then
    `konstant verify` when `[gate] verify_after_close = true`; the run is linked to the job in the
@@ -1780,7 +1788,7 @@ jail = true                    # run agent-written tests, verifier re-runs, dsh 
 file_job = false               # a gated dsh session files + claims a job for a typed task naming none
 # the wall clock of ONE phase, per phase agent or task type, `default` for the rest (unset:
 # [harness] timeout_s); merged over the built-in values; there is no goal-wide time limit (Q5)
-phase_timeout_s = { tester = 7200, reviewer = 7200 }
+phase_timeout_s = { tester = 7200, reviewer = 7200, researcher = 7200, research = 7200 }
 
 [holdout]                      # level-5 holdouts (§7.1); each default is one key
 min_per_job = 2                # sealed scenarios a holdout job needs (at least one proof)

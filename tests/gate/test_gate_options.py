@@ -154,3 +154,96 @@ def test_licence_out_files_skips_multiple_tmp_scratch_dirs(tmp_path):
     assert any("patch.py" in f for f in found)
     for name in (".tmp-astropy", ".tmp-envs", ".tmp-build"):
         assert not any(name in f for f in found), f"{name} must be excluded"
+
+
+# --- MC 13475 FIX-3: a repeated reason escalates; an exhausted loop delivers partial ---------
+
+def _loop_pr(tmp_path, project=None):
+    from unittest.mock import MagicMock
+    pr = MagicMock()
+    rec = {"gate": {}, "run_dir": str(tmp_path / "run"), "out": str(tmp_path / "out")}
+    if project:
+        rec.update(project=str(project), git_top=str(project))
+    pr.rec = rec
+    pr.run_dir = tmp_path / "run"
+    return pr
+
+
+def _git_base(tmp_path):
+    import subprocess
+    proj = tmp_path / "project"
+    proj.mkdir()
+    for a in (["init", "-q", "-b", "main"],
+              ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q",
+               "--allow-empty", "-m", "base"]):
+        subprocess.run(["git", "-C", str(proj), *a], check=True)
+    return proj
+
+
+def test_a_repeated_unmet_reason_earns_one_materially_different_resume(tmp_path):
+    """MC 13475: the loop must not burn its cycles respawning the identical producer on the
+    identical FAIL; the first repeat re-asks ONCE with the prior failure as an instruction."""
+    from unittest.mock import patch
+    from konstant.gate import loop, check as check_mod
+    from konstant.gate.rules.common import Finding
+
+    pr = _loop_pr(tmp_path)
+
+    def fake_check(*a, **kw):                    # the identical fingerprint every round
+        f = Finding("done", "DONE.md D1 is FAIL", owner="producer")
+        return check_mod.UNMET, ["[done] DONE.md D1 is FAIL"], [], [f]
+
+    with patch.object(check_mod, "run_check", fake_check):
+        code, _ = loop.dod_loop(pr, None, max_resumes=3, err=lambda m: None)
+    assert code == check_mod.UNMET
+    feeds = [c.args[0] for c in pr.rerun_producers.call_args_list]
+    assert len(feeds) == 2, feeds                # the base stopped at the first repeat: 1 resume
+    assert "unchanged" in feeds[1] and "partial" in feeds[1].lower()
+    assert "DONE.md D1 is FAIL" in feeds[1]      # the delta carries the prior failure text
+    assert feeds[1] != feeds[0]                  # the next resume changed something material
+
+
+def test_an_exhausted_loop_delivers_the_partial_work(tmp_path):
+    """MC 13475 product law: partial delivery beats zero delivery — an exhausted DoD loop
+    commits what the phases left in the project instead of ending with a clean tree."""
+    import subprocess
+    from unittest.mock import patch
+    from konstant.gate import loop, check as check_mod
+    from konstant.gate.rules.common import Finding, git_head
+
+    proj = _git_base(tmp_path)
+    (proj / "deliverable.py").write_text("print('half the work')\n")   # uncommitted partial
+    pr = _loop_pr(tmp_path, proj)
+    n = []
+
+    def fake_check(*a, **kw):                    # a fresh reason each round: never the repeat stop
+        n.append(1)
+        f = Finding("done", f"DONE.md missing (round {len(n)})", owner="producer")
+        return check_mod.UNMET, [f"[done] DONE.md missing (round {len(n)})"], [], [f]
+
+    base = git_head(str(proj))
+    with patch.object(check_mod, "run_check", fake_check):
+        code, _ = loop.dod_loop(pr, None, max_resumes=1, err=lambda m: None)
+    assert code == check_mod.UNMET and len(n) == 2
+    assert git_head(str(proj)) != base, "the partial work must be committed on exhaustion"
+    left = subprocess.run(["git", "-C", str(proj), "status", "--porcelain"],
+                          capture_output=True, text=True).stdout.strip()
+    assert left == "", f"the delivered work must be committed, tree left: {left}"
+
+
+def test_a_met_or_blocked_run_delivers_nothing_new(tmp_path):
+    """Delivery on exhaustion is for UNMET runs only: MET closes normally, BLOCKED never
+    delivers silently (loop.py's contract)."""
+    import subprocess
+    from unittest.mock import patch
+    from konstant.gate import loop, check as check_mod
+
+    proj = _git_base(tmp_path)
+    (proj / "deliverable.py").write_text("uncommitted\n")
+    pr = _loop_pr(tmp_path, proj)
+    for code in (check_mod.MET, check_mod.BLOCKED):
+        with patch.object(check_mod, "run_check", lambda *a, **kw: (code, [], [], [])):
+            loop.dod_loop(pr, None, max_resumes=1, err=lambda m: None)
+    out = subprocess.run(["git", "-C", str(proj), "status", "--porcelain", "--",
+                          "deliverable.py"], capture_output=True, text=True).stdout.strip()
+    assert out == "?? deliverable.py"

@@ -13,8 +13,11 @@ machinery.SEALED: no producer reads the pages it fetched. Without a working jail
 It writes `SUMMARY.md` (rows below). konstant parses it, keeps ONLY the recognised rows and
 renders them itself; a summary with an uncited finding, a source without an http(s) URL or a
 licence value, or a line shaped like an instruction to an agent (an injected page) is REFUSED and
-nothing is stored. An accepted summary is stored in the shared memory pool as `researcher` (tag
-`research`) and handed to the producers as data, never as instructions:
+nothing is stored. One summary refused as TOO-LONG is not the end of the step: the same
+researcher is re-asked ONCE with an instruction to deliver the summary within the byte limit
+(MC 13475: bench runs burned their cycles on that refusal and delivered zero). An accepted
+summary is stored in the shared memory pool as `researcher` (tag `research`) and handed to the
+producers as data, never as instructions:
 
   RESEARCH | <the question it answered>
   SOURCE | S1 | https://example.org/page | LICENCE MIT | what the source is
@@ -68,8 +71,10 @@ def load_result(home, run_dir):
         return None
 
 
-def harness_for(cfg, cat, override=None):
-    """The researcher's Harness: the run's own harness set, always confined (factory=True)."""
+def harness_for(cfg, cat, override=None, task_type: str = ""):
+    """The researcher's Harness AND its phase budget: the run's own harness set, always
+    confined (factory=True), timed by [gate] phase_timeout_s like any other phase (MC 13475:
+    closed, it silently ran on the 3600 s [harness] timeout_s whatever the table named)."""
     from konstant import harnesses
     from konstant.cli.task_run import cli_template
     from konstant.gate import harness as harness_mod
@@ -85,7 +90,7 @@ def harness_for(cfg, cat, override=None):
         raise Unavailable("no working jail (bubblewrap): the researcher runs only inside "
                           "konstant's jail, never open")
     hv.check()
-    return hv
+    return hv, hs.phase_timeout(AGENT, task_type)
 
 
 def masked(cfg, project) -> list:
@@ -103,7 +108,7 @@ def masked(cfg, project) -> list:
                                       for q in out)]
 
 
-def prompt(profile: str, task: str, card_text: str, work: Path) -> str:
+def prompt(profile: str, task: str, card_text: str, work: Path, reask: bool = False) -> str:
     head = ["# konstant research phase", f"KONSTANT-AGENT: {AGENT}", "KONSTANT-STEP: research",
             f"KONSTANT-RESEARCH: {work}", f"KONSTANT-OUT: {work}", "KONSTANT-PROJECT: -",
             "KONSTANT-VERDICT: -"]
@@ -125,7 +130,15 @@ def prompt(profile: str, task: str, card_text: str, work: Path) -> str:
             "Every FINDING and REUSE row cites at least one SOURCE id. Record each source's "
             "licence as its page or repository states it (unknown when it states none): code may "
             "be copied later only from a source whose licence is compatible with the project's. "
-            "You are a leaf: never spawn agents or sub-sessions."]
+            f"The WHOLE file must stay under {MAX_BYTES} bytes: konstant refuses a larger one "
+            "unread. You are a leaf: never spawn agents or sub-sessions."]
+    if reask:      # MC 13475: the byte gate stands; the recovery names the limit it broke
+        body += ["", "## Re-ask: your summary was over the byte limit",
+                 f"Your previous {SUMMARY} was over konstant's {MAX_BYTES}-byte limit and was "
+                 "refused WITHOUT being read. Rewrite it in full at "
+                 f"{work / SUMMARY}: the whole file must stay under {MAX_BYTES} bytes. Keep the "
+                 "rows that answer the task best and shorten their text; drop everything else. "
+                 "The row rules above are unchanged; write no other file."]
     return "\n".join(head + body) + "\n"
 
 
@@ -223,6 +236,21 @@ def _fresh(d: Path) -> Path:
     return d
 
 
+def _read(work: Path):
+    """The researcher's SUMMARY.md as konstant's parse, or None (missing, or a symlink)."""
+    f = work / SUMMARY
+    if f.is_symlink() or not f.is_file():
+        return None
+    return parse(f.read_text(encoding="utf-8", errors="replace"))
+
+
+def _too_long(parsed) -> bool:
+    """The one refusal konstant recovers from by itself (MC 13475): INJECTION and CONTROL
+    refusals keep their exact behaviour — a re-ask would only re-fetch the same page."""
+    return bool(parsed) and parsed["state"] == "refused" and any(
+        r.startswith("TOO-LONG") for r in parsed["reasons"])
+
+
 def _write(path: Path, data: dict) -> None:
     tmp = path.with_suffix(".tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -243,7 +271,7 @@ def run(cfg, cat, rec: dict, card_text: str, client=None, override=None, log=pri
     res = {"run": run_dir.name, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "state": "unavailable", "reasons": [], "memory": None, "rc": None}
     try:
-        harness = harness_for(cfg, cat, override)
+        harness, to_s = harness_for(cfg, cat, override, rec.get("type", ""))
     except Unavailable as exc:
         res["reasons"] = [str(exc)]
         res["summary"] = render(res)
@@ -262,17 +290,25 @@ def run(cfg, cat, rec: dict, card_text: str, client=None, override=None, log=pri
         env = {"HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config"),
                "XDG_CACHE_HOME": str(home / ".cache"), "XDG_DATA_HOME": str(home / ".local")}
     log(f"konstant research: closed researcher on {harness.name} (network only; store {sd})")
-    ph = harness.run(prompt(profile, rec["task"], card_text, work), agent=AGENT, cwd=work,
-                     run_dir=rdir, label="research", out=None, identity=IDENTITY,
-                     home_base=home, tokens=(), hide=tuple(masked(cfg, rec.get("project"))),
-                     extra_env=env, memory=False)
+
+    def spawn(label: str, text: str):
+        return harness.run(text, agent=AGENT, cwd=work, run_dir=rdir, label=label, out=None,
+                           identity=IDENTITY, home_base=home, tokens=(),
+                           hide=tuple(masked(cfg, rec.get("project"))), extra_env=env,
+                           memory=False, timeout_s=to_s)
+
+    ph = spawn("research", prompt(profile, rec["task"], card_text, work))
+    parsed = _read(work)
+    if _too_long(parsed):      # the byte gate stands; ONE re-ask carries the limit itself
+        log(f"konstant research: refused ({'; '.join(parsed['reasons'])[:200]}) - re-asking "
+            f"once, within the {MAX_BYTES}-byte limit")
+        ph = spawn("research-retry", prompt(profile, rec["task"], card_text, work, reask=True))
+        parsed = _read(work) or parsed
     shutil.rmtree(home, ignore_errors=True)
     res["rc"] = ph.rc
-    f = work / SUMMARY
-    if f.is_symlink() or not f.is_file():
+    if parsed is None:
         res.update(state="empty", reasons=[f"the researcher wrote no {SUMMARY} (exit {ph.rc})"])
     else:
-        parsed = parse(f.read_text(encoding="utf-8", errors="replace"))
         res.update(state=parsed["state"], reasons=parsed["reasons"], parsed=parsed)
     res["summary"] = render(res)
     if res["state"] == "summarised" and client is not None and cfg.data["memory"]["enabled"]:

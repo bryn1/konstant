@@ -5,9 +5,14 @@
 3. run every phase (runner.PhaseRunner.run_all: back-edge, cycle cap), then the close-out.
 4. `task check`. UNMET -> re-run the phase that owns the FIRST reason (producer: producers +
    verifiers; verifier: that verifying phase; orchestrator: the close-out), then the close-out,
-   up to [gate] max_resumes; stop early when the first reason repeats unchanged between two
-   rounds (whitespace, timestamps, shas and the run paths normalised), or when no re-run can fix
-   it (owner none: AUTHORSHIP). BLOCKED is never resumed.
+   up to [gate] max_resumes. When the first reason repeats unchanged between two rounds
+   (whitespace, timestamps, shas and the run paths normalised) the next resume is ESCALATED
+   once: its feedback carries the prior failure as an instruction and demands a material change
+   or an honest partial; a second unchanged repeat stops (MC 13475: respawning the identical
+   producer on the identical FAIL was half of the bench's reward-0 episodes). A loop that
+   stops UNMET with its cycles spent DELIVERS the partial: the project's uncommitted work is
+   committed (partial delivery beats zero delivery). No re-run can fix owner none (AUTHORSHIP).
+   BLOCKED is never resumed.
 5. MET with --job -> `job close` with evidence = the offline check command + VERIFY_EXIT=0, then
    `konstant verify` when [gate] verify_after_close.
 Exit: 0 MET (and verified PASS when it ran), 3 UNMET, 4 BLOCKED, 5 check error, 2 usage,
@@ -52,10 +57,50 @@ def install_signals(started: float, err) -> None:
         signal.signal(s, handler)
 
 
+def deliver_partial(pr, first, err) -> None:
+    """Partial delivery beats zero delivery (MC 13475, the bench-proven product law for this
+    defect class): when the DoD loop stops UNMET with cycles spent, the phases' uncommitted
+    work must not die with a clean tree — konstant commits what the project's worktree holds
+    beyond its base, so the run delivers the partial. MET runs close normally (close_and_verify);
+    BLOCKED never delivers silently."""
+    rec = pr.rec
+    top = rec.get("git_top") or rec.get("project")
+    if not top:
+        return
+    from konstant.gate.rules.common import git, git_head, worktree_drift
+    try:
+        base = rec.get("git_base") or git_head(top)
+        drift = worktree_drift(str(top), base or "")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return
+    if not drift:
+        return
+    reason = first.line()[:120]
+    ident = ("-c", "user.name=konstant", "-c", "user.email=deliver@konstant.invalid")
+    msg = (f"konstant: partial delivery, run {Path(rec.get('run_dir') or '-').name} "
+           f"(DoD UNMET: {reason})\n\nThe DoD loop stopped UNMET with its cycles spent; this "
+           "delivers the work the phases left, as-is: partial delivery beats zero delivery.")
+    head = None
+    if git(top, *ident, "add", "-A").returncode == 0:
+        if git(top, *ident, "commit", "-q", "-m", msg).returncode == 0:
+            head = git_head(top)
+    if head:
+        err(f"konstant task: PARTIAL DELIVERY committed {head[:12]} ({len(drift)} file(s); "
+            f"the run ends UNMET, not MET: {reason})")
+    else:
+        err("konstant task: the partial work could not be committed (git refused); it stays "
+            "in the project worktree")
+
+
 def dod_loop(pr: PhaseRunner, board, max_resumes: int, err) -> tuple:
-    """Check, resume the owning phase, repeat. Returns (exit code, final check lines)."""
+    """Check, resume the owning phase, repeat. Returns (exit code, final check lines).
+
+    MC 13475: the resume that meets a REPEATED unchanged first reason (same fingerprint as the
+    round before) is escalated ONCE — its feedback carries the prior failure as an instruction
+    and demands a material change or an honest partial, never another identical respawn — and
+    an exhausted loop DELIVERS the partial work (deliver_partial)."""
     rec, run_dir = pr.rec, pr.run_dir
-    prev, resumes, rnd = None, 0, 1
+    prev, resumes, rnd, escalated = None, 0, 1, False
     while True:
         code, lines, warns, findings = check_mod.run_check(run_dir, board)
         for w in warns:
@@ -64,15 +109,18 @@ def dod_loop(pr: PhaseRunner, board, max_resumes: int, err) -> tuple:
             return code, lines
         first = next(f for f in findings if f.severity == "unmet")
         norm = normalise(first.line(), rec)
-        if prev is not None and norm == prev:
+        repeat = prev is not None and norm == prev
+        if repeat and escalated:
             err(f"konstant task: STOP - first unmet reason repeated unchanged (round {rnd} == "
                 f"round {rnd - 1}): {first.line()}")
+            deliver_partial(pr, first, err)
             return code, lines
         if first.owner == "none":
             err(f"konstant task: STOP - no phase re-run can fix this: {first.line()}")
             return code, lines
         if resumes >= max_resumes:
             err(f"konstant task: UNMET after {resumes} resumes: {first.line()}")
+            deliver_partial(pr, first, err)
             return code, lines
         done_only_max = rec.get("gate", {}).get("done_only_max_resumes")
         if done_only_max is not None:
@@ -84,6 +132,16 @@ def dod_loop(pr: PhaseRunner, board, max_resumes: int, err) -> tuple:
                     return code, lines
         prev, resumes, rnd = norm, resumes + 1, rnd + 1
         feedback = "The mechanical DoD check is UNMET:\n" + "\n".join(f"- {ln}" for ln in lines)
+        if repeat:
+            escalated = True
+            err(f"konstant task: the same unmet reason repeated; this resume carries it as an "
+                f"instruction: {first.line()}")
+            feedback += ("\n\nThe SAME unmet reason ended your previous resume unchanged: do "
+                         "not repeat that attempt. Change something material about what you "
+                         "produce (a different approach, or the part of the deliverable still "
+                         "missing); if the DoD cannot be met, commit and record the PARTIAL "
+                         "work honestly (partial delivery beats zero delivery). Prior failure: "
+                         + first.line())
         err(f"konstant task: resume {resumes}/{max_resumes} ({first.owner}): {first.line()}")
         if first.owner == "producer":
             pr.rerun_producers(feedback)

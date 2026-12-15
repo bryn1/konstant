@@ -54,6 +54,7 @@ __all__ = ["ARGV_PROMPT_MAX", "PLACEHOLDERS", "DEFAULT_COMMAND", "Harness", "Har
 DEFAULT_COMMAND = harnesses.DEFAULT_COMMAND      # the one source is config.DEFAULTS
 _ACTIVE: set = set()
 _LOCK = threading.Lock()
+TIMEOUT_GRACE_S = 5.0       # a stopped phase gets this to finish writing (kill_all's own grace)
 
 
 def _child_umask() -> int:
@@ -250,11 +251,23 @@ class Harness:
                                  timeout=timeout_s or self.timeout_s)
             except subprocess.TimeoutExpired:
                 timed_out = True
+                # stop clean (MC 13475): SIGTERM, grace, SIGKILL — kill_all's own order. An
+                # instant SIGKILL destroyed the useful work of every timed-out phase (bench:
+                # a researcher killed mid-summary each cycle); a phase that handles TERM can
+                # finish and flush what it is writing. The stop still ends in SIGKILL:
+                # nothing a phase started outlives the phase (gate/reaper.py).
                 try:
-                    os.killpg(proc.pid, signal.SIGKILL)
+                    os.killpg(proc.pid, signal.SIGTERM)
                 except ProcessLookupError:
                     pass
-                proc.wait()
+                try:
+                    proc.wait(TIMEOUT_GRACE_S)
+                except subprocess.TimeoutExpired:
+                    try:
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    proc.wait()
             finally:
                 with _LOCK:
                     _ACTIVE.discard(proc)
@@ -304,10 +317,11 @@ class HarnessSet:
 
     def phase_timeout(self, agent: str, task_type: str = "") -> int:
         """The wall-clock limit of one phase (seconds): `[gate] phase_timeout_s` names it per
-        phase agent (tester, reviewer, ...) or per task type, `default` for the rest, else the
-        harness's `[harness] timeout_s`. Built-in: 7200 for the tester and the reviewer (a
-        thorough verifying phase on one local model; L5-7 finding 3), 3600 for the others.
-        A timeout only stops work: no integrity rule depends on it."""
+        phase agent (tester, reviewer, researcher, ...) or per task type, `default` for the
+        rest, else the harness's `[harness] timeout_s`. Built-in: 7200 for the thorough phases
+        on one local model — the tester and the reviewer (L5-7 finding 3) and the research
+        ones (MC 13475) — 3600 for the others. A timeout only stops work: no integrity rule
+        depends on it."""
         from konstant import config
         try:
             table = config.load(self.default.workspace).data["gate"]["phase_timeout_s"]

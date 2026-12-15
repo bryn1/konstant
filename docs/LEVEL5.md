@@ -890,9 +890,12 @@ timeout), escalates once, and resumes only on `goal resume`.
 **Phase timeouts, not goal timeouts.** The owner set no time limit on a goal (Q5), and none
 exists. What exists is the wall-clock limit of ONE phase, `[gate] phase_timeout_s` (seconds, per
 phase agent or per task type, `default` for the rest; unset: `[harness] timeout_s`, 3600). The
-built-in values suit one local model: `tester = 7200`, `reviewer = 7200`, the others 3600 (L5-7
-live finding 3: a thorough tester hit the old single hour). A timeout only stops work: the phase
-is killed (rc 124) and the loop runs it again; no integrity rule depends on it.
+built-in values suit one local model: `tester = 7200`, `reviewer = 7200`, `researcher = 7200`,
+`research = 7200`, the others 3600 (L5-7 live finding 3: a thorough tester hit the old single
+hour; MC 13475: a researcher on the 3600 s fallback hit exit 124 every cycle of three and the
+run delivered zero). A timeout only stops work: the phase is stopped (SIGTERM, grace, SIGKILL;
+rc 124) so it can flush what it is writing, and the loop runs it again; no integrity rule
+depends on it.
 
 ### 6.3 Notifications: only what needs the owner
 

@@ -74,14 +74,17 @@ def test_run_tester_fails_3x_is_blocked(ws):
 
 
 def test_run_same_unmet_stops_on_the_repeat(ws):
-    res, rd = run(ws, "same-unmet")
-    assert res.returncode == 3
-    # Plan-challenge era: resumes 1-2 are the legitimate PLAN/DAPLAN pin refreshes (test_run_met),
-    # so the fake's DONE FAIL first arrives at round 3 and repeats unchanged into round 4. The
-    # stop rule is still the repeat: budget exhaustion says "UNMET after N resumes" instead,
-    # and no resume 4 exists (the shipped budget of 3 was spent: 2 plan pins + the DONE FAIL).
-    assert "first unmet reason repeated unchanged (round 4 == round 3)" in res.stderr
-    assert res.stderr.count("task: resume ") == 3 and "resume 4/" not in res.stderr
+    # MC 13475: the first repeat no longer stops the loop - it escalates EXACTLY ONCE (a
+    # resume that carries the prior failure as an instruction); only the second unchanged
+    # repeat stops. --max-resumes 5 so the repeat, not the cap, ends the run: the plan-challenge
+    # era spends resumes 1-2 on the PLAN/DAPLAN pin refreshes, the fake's DONE FAIL first
+    # arrives at round 3, the first repeat escalates resume 4, the second repeat stops.
+    # (Base was RED here: it stopped at the first repeat, with no escalated resume.)
+    res, rd = run(ws, "same-unmet", "--max-resumes", "5")
+    assert res.returncode == 3, res.stderr
+    assert res.stderr.count("this resume carries it as an instruction") == 1, res.stderr
+    assert "STOP - first unmet reason repeated unchanged" in res.stderr
+    assert "UNMET after" not in res.stderr
 
 
 def test_run_in_a_git_project_commits_and_is_met(ws):

@@ -159,6 +159,69 @@ def test_without_a_jail_the_researcher_never_runs_open(tmp_path, monkeypatch):
     assert not list((cfg.home / "var" / "research" / "r1").rglob("*.log"))      # nothing ran
 
 
+# --- MC 13475 FIX-1: a TOO-LONG summary is re-asked once, within the byte limit --------------
+
+def long_run(tmp_path, monkeypatch, web, mode, page="/greet"):
+    fake_home(tmp_path, monkeypatch)
+    monkeypatch.setenv("FAKE_HARNESS_MODE", mode)
+    monkeypatch.setenv("FAKE_RESEARCH_URL", web + page)
+    cfg, rec = workspace(tmp_path, '[confinement]\nprofile = "open"\n')
+    res = research.run(cfg, catalog.load(), rec, "card", client=None, override=FAKE,
+                       log=lambda m: None)
+    prompts = sorted(p.name for p in (cfg.home / "var" / "research" / "r1" / "runs"
+                                      ).rglob("prompts/*.md"))
+    texts = {p.name: p.read_text() for p in (cfg.home / "var" / "research" / "r1" / "runs"
+                                             ).rglob("prompts/*.md")}
+    return res, prompts, texts
+
+
+@needs_jail
+def test_a_summary_over_the_byte_limit_is_re_asked_once_within_it(tmp_path, monkeypatch, web):
+    # bench MC 13475: `refused (TOO-LONG ...)` burned the cycle and the run delivered zero;
+    # the gate stands, but the researcher is re-asked ONCE with the limit named in its prompt
+    res, prompts, texts = long_run(tmp_path, monkeypatch, web, "research-long")
+    assert res["state"] == "summarised", res["reasons"]
+    assert prompts == ["research-retry.md", "research.md"], prompts     # re-asked exactly once
+    assert "Re-ask" in texts["research-retry.md"]
+    assert str(research.MAX_BYTES) in texts["research-retry.md"]        # the limit, named
+    assert "Re-ask" not in texts["research.md"]                         # the first ask is plain
+
+
+@needs_jail
+def test_an_injected_or_controlled_summary_is_still_refused_without_a_re_ask(
+        tmp_path, monkeypatch, web):
+    # the byte gate recovers; INJECTION and CONTROL refusals keep their exact v0.8.0 behaviour
+    res, prompts, _t = long_run(tmp_path, monkeypatch, web, "research-inject", "/evil")
+    assert res["state"] == "refused" and any(r.startswith("INJECTION") for r in res["reasons"])
+    assert prompts == ["research.md"], prompts       # the recovery belongs to TOO-LONG only
+    assert any(r.startswith("TOO-LONG")
+               for r in research.parse(GOOD + "x" * 20000)["reasons"])   # the gate itself stands
+
+
+def test_the_closed_researcher_gets_the_phase_timeout_table_budget(tmp_path, monkeypatch):
+    # MC 13475 FIX-2: the closed researcher ran on [harness] timeout_s (3600 s) whatever the
+    # [gate] phase_timeout_s table said; it now draws its budget from that table, like a phase
+    from konstant.gate.harness import PhaseResult
+    cfg, rec = workspace(tmp_path, "[gate.phase_timeout_s]\nresearcher = 456\n")
+    seen = {}
+
+    class Stub:
+        command, name = "stub {prompt_file}", "stub"
+
+        def run(self, prompt, **kw):
+            seen.update(kw)
+            work = Path([ln for ln in prompt.splitlines()
+                         if ln.startswith("KONSTANT-RESEARCH: ")][0].split(": ", 1)[1])
+            work.mkdir(parents=True, exist_ok=True)
+            (work / research.SUMMARY).write_text(GOOD)
+            return PhaseResult(0, 0.0, "stub.log")
+
+    monkeypatch.setattr(research, "harness_for", lambda *a, **k: (Stub(), 456))
+    res = research.run(cfg, catalog.load(), rec, "card", client=None, log=lambda m: None)
+    assert res["state"] == "summarised"
+    assert seen.get("timeout_s") == 456, seen       # the table's budget, not the harness default
+
+
 # --- the runner: research before planning, producers see only the summary -----------------
 
 @pytest.fixture()

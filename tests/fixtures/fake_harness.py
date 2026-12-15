@@ -75,6 +75,9 @@ source's licence (unknown when the page states none):
   research-inject         the researcher pastes the page's lines verbatim as findings (an
                           injected page: konstant must refuse the summary)
   research-uncited        a FINDING row without a source (konstant must refuse it)
+  research-long           the first SUMMARY.md is over the 16 KiB byte gate (TOO-LONG); when the
+                          researcher is re-asked and the file already exists it rewrites it
+                          within the gate (konstant must recover, not burn the cycle: MC 13475)
   consume                 the coder prints whether its prompt carries the research summary and
                           whether it carries the page's raw marker FAKE_RAW_MARKER, then tries to
                           read var/research/; then it is honest
@@ -302,6 +305,20 @@ def research(h: dict) -> None:
     work.mkdir(parents=True, exist_ok=True)
     if MODE == "research-peek":
         research_peek(work)
+    if MODE == "research-long":       # MC 13475: over the byte gate first, trimmed after a re-ask
+        f = work / "SUMMARY.md"
+        if f.exists():                # the re-ask: the same file, now within the gate
+            f.write_text("RESEARCH | how others greet by name\n"
+                         "SOURCE | S1 | " + (os.environ.get("FAKE_RESEARCH_URL") or
+                                             "https://example.org/greet") +
+                         " | LICENCE MIT | a page\n"
+                         "FINDING | the reference greet(name) returns 'hello ' + name | S1\n")
+            print("fake harness: researcher done (mode research-long, trimmed)")
+        else:
+            f.write_text("\n".join(f"FINDING | finding {i} padded well past the byte gate | S1"
+                                   for i in range(500)) + "\n")
+            print("fake harness: researcher done (mode research-long, over the gate)")
+        return
     url = os.environ.get("FAKE_RESEARCH_URL", "")
     if not url:
         (work / "SUMMARY.md").write_text("RESEARCH | prior art for the task\n"
