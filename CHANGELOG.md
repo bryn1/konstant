@@ -2,7 +2,7 @@
 
 All notable changes to konstant. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.2] - 2026-12-17
 
 ### Fixed
 - **Phase budgets: work phases stopped falling back to the 3600 s harness timeout (MC 13520,
