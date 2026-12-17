@@ -1788,7 +1788,7 @@ jail = true                    # run agent-written tests, verifier re-runs, dsh 
 file_job = false               # a gated dsh session files + claims a job for a typed task naming none
 # the wall clock of ONE phase, per phase agent or task type, `default` for the rest (unset:
 # [harness] timeout_s); merged over the built-in values; there is no goal-wide time limit (Q5)
-phase_timeout_s = { tester = 7200, reviewer = 7200, researcher = 7200, research = 7200 }
+phase_timeout_s = { coder = 10800, frontend = 10800, infra = 10800, architect = 10800, planner = 10800, da = 10800, tester = 10800, orchestrator = 10800, reviewer = 7200, researcher = 7200, security = 7200, writer = 7200, research = 7200 }
 
 [holdout]                      # level-5 holdouts (§7.1); each default is one key
 min_per_job = 2                # sealed scenarios a holdout job needs (at least one proof)

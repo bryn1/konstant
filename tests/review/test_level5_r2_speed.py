@@ -5,7 +5,8 @@ stop.
 5a: a verifying phase's evidence in its own OUT/verify-<stem>/ no longer stales the other
     verdicts; a producer or a later phase that alters what a verdict judged still does (and the
     jail refuses the write outright);
-5c: per-phase timeouts ([gate] phase_timeout_s), tester and reviewer 7200 s by default;
+5c: per-phase timeouts ([gate] phase_timeout_s), every phase-graph role named by default
+    (MC 13520: heavy work phases 10800 s, thorough verifying phases 7200 s);
 K-11: the held-out lint reads the goal text; K-14: a github rollback reverts only the ship
 commit's change; K-17: a follow-up chain is capped and every rollback is an escalation;
 K-18: a seal cut off before its rename is recovered or discarded."""
@@ -159,14 +160,15 @@ def test_5c_phase_timeouts_per_role_with_local_model_defaults(tmp_path):
                                             'command = "true {prompt_file}"\n')
     cfg = config.load(tmp_path)
     hs = HarnessSet(cfg.data["harness"], tmp_path, catalog.load())
-    assert hs.phase_timeout("tester") == 7200 and hs.phase_timeout("reviewer") == 7200
-    assert hs.phase_timeout("coder") == 3600
+    assert hs.phase_timeout("tester") == 10800 and hs.phase_timeout("reviewer") == 7200
+    assert hs.phase_timeout("coder") == 10800        # MC 13520: named, like every phase role
     (tmp_path / "konstant.toml").write_text('[harness]\nname = "command"\n'
                                             'command = "true {prompt_file}"\n'
                                             '[gate.phase_timeout_s]\ndefault = 5400\ncode = 900\n')
     hs = HarnessSet(config.load(tmp_path).data["harness"], tmp_path, catalog.load())
-    assert hs.phase_timeout("coder", "code") == 900 and hs.phase_timeout("tester") == 7200
-    assert hs.phase_timeout("writer", "docs") == 5400
+    assert hs.phase_timeout("tester") == 10800       # workspace keys merge over the defaults
+    assert hs.phase_timeout("scenario-writer", "code") == 900     # type key: unnamed role
+    assert hs.phase_timeout("scenario-writer", "docs") == 5400    # `default`: the unnamed rest
 
 
 def test_5c_a_phase_past_its_timeout_is_stopped(tmp_path):

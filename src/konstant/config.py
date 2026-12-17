@@ -100,11 +100,21 @@ DEFAULTS: dict = {
         "file_job": False,
         # the wall-clock limit of one phase, per phase agent or task type, `default` for the
         # rest (unset: [harness] timeout_s). No limit on the goal itself (owner decision Q5).
-        # The researcher and the research type are sized with the thorough verifying phases
-        # (MC 13475: on the 3600 s coder fallback a web-research phase hit exit 124 every
-        # cycle, three cycles, and the run delivered a clean tree and zero)
-        "phase_timeout_s": {"tester": 7200, "reviewer": 7200, "researcher": 7200,
-                            "research": 7200},
+        # EVERY role in the gate phase graph carries an explicit budget (MC 13520: only
+        # tester/reviewer/researcher were named, the rest fell to the 3600 s [harness]
+        # timeout and were SIGKILLed mid-work — bench F-P1..F-P3 exit-124 tally: coder 6,
+        # tester 5, orchestrator 5, architect 3, reviewer 2, da 1; a timed-out coder leaves
+        # nothing and the run delivers an EMPTY patch). Heavy work phases — the producers
+        # that build and commit, the planning phases and the close-out — 10800; the
+        # thorough verifying and doc-writing phases 7200 (the MC 13475 precedent: a phase
+        # on too small a budget hits exit 124 every cycle and delivers zero).
+        # tests/gate/test_phase_budget.py walks the real phase graph and refuses a role
+        # that falls back; a workspace [gate.phase_timeout_s] key still overrides per key.
+        "phase_timeout_s": {"coder": 10800, "frontend": 10800, "infra": 10800,
+                            "architect": 10800, "planner": 10800, "da": 10800,
+                            "tester": 10800, "orchestrator": 10800,
+                            "reviewer": 7200, "researcher": 7200, "security": 7200,
+                            "writer": 7200, "research": 7200},
     },
     # intake (konstant/intake/, CONCEPTS "Intake"): research "required" | "off" (doctor WARNs)
     "intake": {"fanout_min": 3, "prior_limit": 5, "research": "required"},

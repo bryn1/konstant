@@ -318,9 +318,11 @@ class HarnessSet:
     def phase_timeout(self, agent: str, task_type: str = "") -> int:
         """The wall-clock limit of one phase (seconds): `[gate] phase_timeout_s` names it per
         phase agent (tester, reviewer, researcher, ...) or per task type, `default` for the
-        rest, else the harness's `[harness] timeout_s`. Built-in: 7200 for the thorough phases
-        on one local model — the tester and the reviewer (L5-7 finding 3) and the research
-        ones (MC 13475) — 3600 for the others. A timeout only stops work: no integrity rule
+        rest, else the harness's `[harness] timeout_s`. Built-in: EVERY role in the phase
+        graph is named (MC 13520: roles left on the 3600 s fallback were SIGKILLed mid-work
+        and the run delivered an empty patch) — 10800 for the heavy work phases and the
+        tester (L5-7 finding 3: it timed out at 7200), 7200 for the thorough verifying and
+        doc-writing phases (MC 13475). A timeout only stops work: no integrity rule
         depends on it."""
         from konstant import config
         try:

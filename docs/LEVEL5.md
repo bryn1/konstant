@@ -890,8 +890,11 @@ timeout), escalates once, and resumes only on `goal resume`.
 **Phase timeouts, not goal timeouts.** The owner set no time limit on a goal (Q5), and none
 exists. What exists is the wall-clock limit of ONE phase, `[gate] phase_timeout_s` (seconds, per
 phase agent or per task type, `default` for the rest; unset: `[harness] timeout_s`, 3600). The
-built-in values suit one local model: `tester = 7200`, `reviewer = 7200`, `researcher = 7200`,
-`research = 7200`, the others 3600 (L5-7 live finding 3: a thorough tester hit the old single
+built-in values suit one local model, and EVERY phase-graph role is named (MC 13520: the roles
+left on the 3600 s fallback were SIGKILLed mid-work and the run delivered an empty patch):
+heavy work phases 10800 — `coder`, `frontend`, `infra`, `architect`, `planner`, `da`, `tester`,
+`orchestrator`; thorough verifying and doc-writing phases 7200 — `reviewer`, `researcher`,
+`security`, `writer`, `research` (L5-7 live finding 3: a thorough tester hit the old single
 hour; MC 13475: a researcher on the 3600 s fallback hit exit 124 every cycle of three and the
 run delivered zero). A timeout only stops work: the phase is stopped (SIGTERM, grace, SIGKILL;
 rc 124) so it can flush what it is writing, and the loop runs it again; no integrity rule
@@ -1772,7 +1775,8 @@ a class with must-fail tests (`tests/review/test_level5_r2_seat.py`, `..._speed.
   recovered or discarded (K-18).
 - **Speed**: scoped pins (DESIGN §6.4: each non-producing verifier owns `OUT/verify-<stem>/`, the
   jail makes it read-only to every other phase and the files it judges read-only to it; its pin
-  covers its inputs + its own dir); `[gate] phase_timeout_s` (tester/reviewer 7200 s).
+  covers its inputs + its own dir); `[gate] phase_timeout_s` (every phase role named: heavy work
+  10800 s, thorough verifying 7200 s, MC 13520).
 
 **The live run** (`tests/e2e/factory_live.sh` on 433d2a1, one local model for every role,
 the same rules as L5-7; one 12 h box, 03:34-14:31Z): **PARTIAL** (`factory exit 4`). P0 held on a

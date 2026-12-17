@@ -82,14 +82,16 @@ def test_run_timeout_kills_the_group(tmp_path):
 def test_the_research_phase_gets_a_research_sized_default(tmp_path):
     # bench MC 13475: a researcher phase had no [gate] phase_timeout_s entry and fell back to
     # the 3600 s [harness] timeout — it hit exit 124 every cycle and the run delivered zero;
-    # research is now sized with the thorough verifying phases (L5-7 finding 3's precedent)
+    # research is now sized with the thorough verifying phases (L5-7 finding 3's precedent).
+    # MC 13520: every phase-graph role carries an explicit budget now; the harness fallback
+    # remains for roles outside the graph (tests/gate/test_phase_budget.py enforces the rest).
     from konstant import catalog, config
     (tmp_path / "konstant.toml").write_text('[harness]\nname = "command"\n'
                                             'command = "true {prompt_file}"\n')
     hs = harness.HarnessSet(config.load(tmp_path).data["harness"], tmp_path, catalog.load())
     assert hs.phase_timeout("researcher") == 7200
-    assert hs.phase_timeout("architect", "research") == 7200
-    assert hs.phase_timeout("coder", "code") == 3600        # the rest keep the harness default
+    assert hs.phase_timeout("architect", "research") == 10800    # the agent's own entry wins
+    assert hs.phase_timeout("scenario-writer", "code") == 3600   # unnamed: the harness fallback
     (tmp_path / "konstant.toml").write_text('[harness]\nname = "command"\n'
                                             'command = "true {prompt_file}"\n'
                                             '[gate.phase_timeout_s]\nresearcher = 900\n')

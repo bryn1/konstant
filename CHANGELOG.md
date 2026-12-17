@@ -2,6 +2,23 @@
 
 All notable changes to konstant. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- **Phase budgets: work phases stopped falling back to the 3600 s harness timeout (MC 13520,
+  bench era-P v0.8.1, episodes F-P1/F-P2/F-P3 2026-12-16).** The `[gate] phase_timeout_s`
+  defaults named only tester, reviewer and researcher; every other phase role (coder,
+  architect, orchestrator, da, ...) ran on the 3600 s `[harness] timeout_s` and was SIGKILLed
+  mid-work — measured exit-124 tally over 4 episodes: coder 6, tester 5, orchestrator 5,
+  architect 3, reviewer 2, da 1; a timed-out coder leaves nothing in the project tree and the
+  episode closes with an EMPTY delivered patch. The same table now names EVERY role in the
+  gate phase graph: the heavy work phases (coder, frontend, infra, architect, planner, da,
+  tester, orchestrator) default 10800 s — the tester raised from 7200, it timed out there —
+  the thorough verifying and doc-writing phases (reviewer, researcher, security, writer,
+  research) stay 7200 s. Workspace `[gate.phase_timeout_s]` keys still override per key (same
+  merge). `tests/gate/test_phase_budget.py` walks the real phase graph and refuses a role that
+  falls back — RED on v0.8.1 (9 unnamed roles), GREEN on this fix.
+
 ## [0.8.1] - 2026-12-15
 
 ### Fixed
